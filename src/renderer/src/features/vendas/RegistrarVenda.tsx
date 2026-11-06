@@ -18,6 +18,7 @@ import { Etapas, Mensagem, Rodape } from './componentes'
 import { PassoLojista, type DadosLojista } from './PassoLojista'
 import { descricaoVeiculo, PassoPlaca, type DadosPlaca } from './PassoPlaca'
 import { PassoValor, type DadosValor } from './PassoValor'
+import { veiculoParaFipe } from '@renderer/features/fipe/api'
 
 interface Rascunho {
   placa: DadosPlaca
@@ -214,6 +215,10 @@ export function RegistrarVenda(): React.JSX.Element {
       {passo === 2 && (
         <PassoValor
           inicial={rascunho.valor}
+          veiculoFipe={(() => {
+            const v = rascunho.placa.veiculo ?? rascunho.placa.manual
+            return v ? veiculoParaFipe(v) : null
+          })()}
           onVoltar={() => setPasso(1)}
           onAvancar={(valor) => {
             setRascunho({ ...rascunho, valor })

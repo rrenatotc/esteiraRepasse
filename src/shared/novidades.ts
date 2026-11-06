@@ -9,6 +9,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    versao: '1.3.0',
+    data: '2026-11-06',
+    itens: [
+      'Ao registrar a venda, a FIPE do carro é buscada sozinha e já preenche o campo, com o valor do mês anterior ao lado.',
+      'Nova tela FIPE: consulte qualquer carro, em qualquer mês, pela placa ou escolhendo marca, modelo e ano, e compare com o mês anterior.',
+      'No passo do lojista, digite o nome para escolher um lojista já cadastrado.'
+    ]
+  },
+  {
     versao: '1.2.0',
     data: '2026-11-06',
     itens: [

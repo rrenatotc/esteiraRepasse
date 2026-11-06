@@ -45,6 +45,21 @@ export async function buscarLojista(documento: string): Promise<Lojista | null> 
   return data
 }
 
+/** Lojistas já cadastrados pelo nome, nome fantasia ou parte do documento. */
+export async function procurarLojistas(busca: string): Promise<Lojista[]> {
+  const termo = busca.trim().replace(/[%,()]/g, '')
+  if (termo.length < 2) return []
+  const doc = normalizarDocumento(termo)
+  const { data, error } = await supabase
+    .from('lojistas')
+    .select('*')
+    .or(`razao_social.ilike.%${termo}%,nome_fantasia.ilike.%${termo}%${doc.length >= 3 ? `,documento.ilike.%${doc}%` : ''}`)
+    .order('razao_social')
+    .limit(8)
+  if (error) throw error
+  return data
+}
+
 export type LojistaNovo = {
   tipo: TipoDocumento
   documento: string

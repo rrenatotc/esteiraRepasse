@@ -3,6 +3,7 @@ import log from 'electron-log/main'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { criarBandeja } from './bandeja'
 import { encerrar as encerrarEstoque } from './estoque'
+import { gravarCache as gravarCacheFipe } from './fipe'
 import { registrarIpc } from './ipc'
 import { criarJanela, marcarSaindo, mostrarJanela } from './janela'
 import { iniciarAtualizador } from './updater'
@@ -38,6 +39,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('before-quit', () => {
     marcarSaindo()
     void encerrarEstoque()
+    gravarCacheFipe()
   })
 
   // A janela fechada vai para a bandeja; o app só sai pelo menu "Sair".

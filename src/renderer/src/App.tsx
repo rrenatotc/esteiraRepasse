@@ -13,6 +13,7 @@ import { Fila } from './features/fila/Fila'
 import { Lojas } from './features/lojas/Lojas'
 import { Painel } from './features/painel/Painel'
 import { Planilha } from './features/planilha/Planilha'
+import { Fipe } from './features/fipe/Fipe'
 import { Lojistas } from './features/lojistas/Lojistas'
 import { Usuarios } from './features/usuarios/Usuarios'
 import { CorrigirVenda } from './features/vendas/CorrigirVenda'
@@ -124,6 +125,14 @@ const router = createHashRouter([
             element: (
               <Protegida papeis={['repasse', 'gestor', 'vendedor']}>
                 <Planilha />
+              </Protegida>
+            )
+          },
+          {
+            path: 'fipe',
+            element: (
+              <Protegida papeis={['repasse', 'gestor', 'vendedor']}>
+                <Fipe />
               </Protegida>
             )
           },

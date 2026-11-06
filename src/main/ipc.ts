@@ -14,6 +14,9 @@ import {
   notificacaoSchema,
   salvarArquivoSchema,
   exportarPlanilhaSchema,
+  fipeConsultaSchema,
+  fipeVeiculoSchema,
+  fipeLembrarSchema,
   urlExternaSchema,
   valorSessaoSchema,
   validarPayload,
@@ -23,6 +26,7 @@ import {
 } from '../shared/ipc'
 import { atualizarContador } from './bandeja'
 import * as estoque from './estoque'
+import * as fipe from './fipe'
 import { novidadesDesde, type Novidade } from '../shared/novidades'
 import { estadoAtualizacao, procurarAtualizacao, reiniciarParaAtualizar } from './updater'
 import { janelaPrincipal } from './janela'
@@ -103,6 +107,31 @@ export function registrarIpc(): void {
   tratar(CANAIS.planilhaExportar, (payload) =>
     exportarPlanilha(validar(exportarPlanilhaSchema, payload, CANAIS.planilhaExportar))
   )
+
+  tratar(CANAIS.fipeMeses, () => fipe.listarMeses())
+  const consulta = (canal: string, payload: unknown): ReturnType<typeof fipeConsultaSchema.parse> =>
+    validar(fipeConsultaSchema, payload, canal)
+  tratar(CANAIS.fipeMarcas, (p) => fipe.listarMarcas(consulta(CANAIS.fipeMarcas, p).referencia))
+  tratar(CANAIS.fipeModelos, (p) => {
+    const c = consulta(CANAIS.fipeModelos, p)
+    if (!c.marca) throw new Error('Informe a marca.')
+    return fipe.listarModelos(c.referencia, c.marca)
+  })
+  tratar(CANAIS.fipeAnos, (p) => {
+    const c = consulta(CANAIS.fipeAnos, p)
+    if (!c.marca || !c.modelo) throw new Error('Informe a marca e o modelo.')
+    return fipe.listarAnos(c.referencia, c.marca, c.modelo)
+  })
+  tratar(CANAIS.fipeComparar, (p) => {
+    const c = consulta(CANAIS.fipeComparar, p)
+    if (!c.marca || !c.modelo || !c.ano) throw new Error('Informe marca, modelo e ano.')
+    return fipe.compararMeses(c.referencia, c.marca, c.modelo, c.ano)
+  })
+  tratar(CANAIS.fipeLembrar, (p) => {
+    const { descricao, anoModelo, escolha } = validar(fipeLembrarSchema, p, CANAIS.fipeLembrar)
+    fipe.lembrarEscolha(descricao, anoModelo, escolha)
+  })
+  tratar(CANAIS.fipeVeiculo, (p) => fipe.fipeDoVeiculo(validar(fipeVeiculoSchema, p, CANAIS.fipeVeiculo)))
 
   tratar(CANAIS.atualizacaoEstado, () => estadoAtualizacao())
   tratar(CANAIS.atualizacaoProcurar, () => procurarAtualizacao())

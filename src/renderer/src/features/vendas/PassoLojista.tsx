@@ -4,7 +4,7 @@ import { documentoValido, formatarDocumento, normalizarDocumento, tipoDocumento 
 import { Button } from '@renderer/components/ui/button'
 import { Campo, Input } from '@renderer/components/ui/campo'
 import { mensagemErro } from '@renderer/lib/erros'
-import { buscarLojista, consultarCnpj, type Lojista, type LojistaNovo } from './api'
+import { buscarLojista, consultarCnpj, procurarLojistas, type Lojista, type LojistaNovo } from './api'
 import { Confirmacao, Mensagem, Rodape } from './componentes'
 
 export interface DadosLojista {
@@ -40,6 +40,14 @@ export function PassoLojista({
   const doc = normalizarDocumento(documento)
   const tipo = tipoDocumento(doc)
   const valido = documentoValido(doc)
+
+  // Texto que não é documento: procura pelo nome entre os já cadastrados.
+  const termoNome = !valido && !/^[\d.\-/\s]*$/.test(documento) ? documento.trim() : ''
+  const sugestoes = useQuery({
+    queryKey: ['venda', 'lojistas', termoNome],
+    queryFn: () => procurarLojistas(termoNome),
+    enabled: termoNome.length >= 2
+  })
 
   const existente = useQuery({ queryKey: ['venda', 'lojista', doc], queryFn: () => buscarLojista(doc), enabled: valido })
   const cnpj = useQuery({
@@ -82,17 +90,17 @@ export function PassoLojista({
   const erroDocumento =
     tipo && !valido
       ? `${tipo === 'cpf' ? 'CPF' : 'CNPJ'} inválido. Confira os dígitos.`
-      : doc.length > 0 && !tipo && doc.length >= 11
+      : !termoNome && doc.length > 0 && !tipo && doc.length >= 11
         ? 'Digite um CPF (11 dígitos) ou CNPJ (14 caracteres).'
         : undefined
 
   return (
     <form onSubmit={avancar} noValidate>
       <h2 className="mb-1 text-[17px] font-semibold">Quem está comprando?</h2>
-      <p className="mb-6 text-grafite">CPF ou CNPJ do lojista. CNPJ novo é consultado na Receita automaticamente.</p>
+      <p className="mb-6 text-grafite">Digite o nome de um lojista já cadastrado, ou o CPF/CNPJ. CNPJ novo é consultado na Receita automaticamente.</p>
 
       <div className="w-[340px]">
-        <Campo rotulo="CPF ou CNPJ" erro={erroDocumento}>
+        <Campo rotulo="Nome, CPF ou CNPJ" erro={erroDocumento}>
           {(p) => (
             <Input
               {...p}
@@ -100,12 +108,42 @@ export function PassoLojista({
               className="numeros h-11 text-[17px] tracking-wide"
               value={valido ? formatarDocumento(doc) : documento.toUpperCase()}
               onChange={(e) => setDocumento(e.target.value)}
-              maxLength={18}
-              placeholder="00.000.000/0000-00"
+              maxLength={80}
+              placeholder="Nome do lojista ou 00.000.000/0000-00"
             />
           )}
         </Campo>
       </div>
+
+      {termoNome.length >= 2 && (
+        <div className="mt-3 w-[520px]">
+          {sugestoes.isPending && <p className="text-grafite">Procurando lojistas…</p>}
+          {sugestoes.isError && <Mensagem tom="erro">{mensagemErro(sugestoes.error)}</Mensagem>}
+          {sugestoes.data?.length === 0 && (
+            <p className="text-grafite">Nenhum lojista cadastrado com esse nome. Digite o CPF ou CNPJ para cadastrar.</p>
+          )}
+          {!!sugestoes.data?.length && (
+            <ul className="border border-linha bg-superficie" aria-label="Lojistas cadastrados">
+              {sugestoes.data.map((l) => (
+                <li key={l.id}>
+                  <button
+                    type="button"
+                    onClick={() => setDocumento(l.documento)}
+                    className="flex w-full flex-col items-start px-3 py-2 text-left hover:bg-superficie-selecionada focus-visible:bg-superficie-selecionada"
+                  >
+                    <span className="font-medium">{l.razao_social}</span>
+                    <span className="numeros text-[13px] text-grafite">
+                      {[formatarDocumento(l.documento), l.nome_fantasia, l.cidade && `${l.cidade}${l.uf ? `/${l.uf}` : ''}`]
+                        .filter(Boolean)
+                        .join(' · ')}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
 
       <div className="mt-6 flex flex-col gap-4">
         {existente.isError && <Mensagem tom="erro">{mensagemErro(existente.error)}</Mensagem>}

@@ -3,6 +3,7 @@ import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import { CANAIS } from '../shared/canais'
 import type { LeituraEstoque, StatusObservacao } from '../shared/estoque'
 import type { AppInfo, Config, Contador, EstadoAtualizacao, ExportarPlanilha, Notificacao, SalvarArquivo } from '../shared/ipc'
+import type { CandidatoFipe, MesFipe, OpcaoFipe, PrecoFipe, ResultadoFipeVeiculo, VeiculoFipe } from '../shared/fipe'
 import type { Novidade } from '../shared/novidades'
 
 const api = {
@@ -54,6 +55,25 @@ const api = {
   planilha: {
     /** Gera a planilha de vendas do mês, abre "Salvar como" e grava; null se cancelado. */
     exportar: (p: ExportarPlanilha): Promise<string | null> => ipcRenderer.invoke(CANAIS.planilhaExportar, p)
+  },
+  fipe: {
+    meses: (): Promise<MesFipe[]> => ipcRenderer.invoke(CANAIS.fipeMeses),
+    marcas: (referencia: number): Promise<OpcaoFipe[]> => ipcRenderer.invoke(CANAIS.fipeMarcas, { referencia }),
+    modelos: (referencia: number, marca: number): Promise<OpcaoFipe[]> =>
+      ipcRenderer.invoke(CANAIS.fipeModelos, { referencia, marca }),
+    anos: (referencia: number, marca: number, modelo: number): Promise<OpcaoFipe[]> =>
+      ipcRenderer.invoke(CANAIS.fipeAnos, { referencia, marca, modelo }),
+    /** Preço no mês de referência e no mês anterior a ele. */
+    comparar: (
+      referencia: number,
+      c: Pick<CandidatoFipe, 'marca' | 'modelo' | 'ano'>
+    ): Promise<{ atual: PrecoFipe | null; anterior: PrecoFipe | null }> =>
+      ipcRenderer.invoke(CANAIS.fipeComparar, { referencia, ...c }),
+    /** Acha o carro na FIPE pela descrição do Bravos. */
+    doVeiculo: (v: VeiculoFipe): Promise<ResultadoFipeVeiculo> => ipcRenderer.invoke(CANAIS.fipeVeiculo, v),
+    /** Guarda a versão escolhida para esse carro: da próxima vez sai sozinha. */
+    lembrar: (descricao: string, anoModelo: number, escolha: CandidatoFipe): Promise<void> =>
+      ipcRenderer.invoke(CANAIS.fipeLembrar, { descricao, anoModelo, escolha })
   },
   config: {
     ler: (): Promise<Config> => ipcRenderer.invoke(CANAIS.configLer),

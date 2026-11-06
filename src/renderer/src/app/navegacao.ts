@@ -3,6 +3,7 @@ import {
   Building2,
   Car,
   ClipboardList,
+  Gauge,
   ListChecks,
   PlusCircle,
   Search,
@@ -22,6 +23,7 @@ export interface ItemNav {
 
 const CONSULTAR: ItemNav = { rota: '/app/consulta', rotulo: 'Consultar', icone: Search }
 const PLANILHA: ItemNav = { rota: '/app/planilha', rotulo: 'Planilha', icone: Sheet }
+const FIPE: ItemNav = { rota: '/app/fipe', rotulo: 'FIPE', icone: Gauge }
 const CONFIGURACOES: ItemNav = { rota: '/app/configuracoes', rotulo: 'Ajustes', icone: Settings }
 
 export const NAVEGACAO: Record<PapelUsuario, ItemNav[]> = {
@@ -32,6 +34,7 @@ export const NAVEGACAO: Record<PapelUsuario, ItemNav[]> = {
     { rota: '/app/estoque', rotulo: 'Estoque', icone: Car },
     { rota: '/app/lojas', rotulo: 'Lojas', icone: Store },
     { rota: '/app/painel', rotulo: 'Painel', icone: BarChart3 },
+    FIPE,
     CONSULTAR,
     CONFIGURACOES
   ],
@@ -43,6 +46,7 @@ export const NAVEGACAO: Record<PapelUsuario, ItemNav[]> = {
     { rota: '/app/usuarios', rotulo: 'Usuários', icone: Users },
     { rota: '/app/lojas', rotulo: 'Lojas', icone: Store },
     { rota: '/app/painel', rotulo: 'Painel', icone: BarChart3 },
+    FIPE,
     CONSULTAR,
     CONFIGURACOES
   ],
@@ -52,6 +56,7 @@ export const NAVEGACAO: Record<PapelUsuario, ItemNav[]> = {
     PLANILHA,
     { rota: '/app/estoque', rotulo: 'Estoque', icone: Car },
     { rota: '/app/lojas', rotulo: 'Lojas', icone: Store },
+    FIPE,
     CONSULTAR,
     CONFIGURACOES
   ]

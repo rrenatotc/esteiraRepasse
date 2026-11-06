@@ -2,6 +2,8 @@
 // Usadas no registro da venda e na edição da linha.
 import { decimalDeTexto, errosPlanilha, textoDeDecimal, type DadosPlanilha } from './dados'
 import { Campo, Input } from '@renderer/components/ui/campo'
+import type { VeiculoFipe } from '@shared/fipe'
+import { BuscarFipe } from '@renderer/features/fipe/BuscarFipe'
 import { Selecao } from '@renderer/features/vendas/componentes'
 
 function CampoReais({
@@ -51,12 +53,15 @@ export function CamposPlanilha({
   valor,
   onChange,
   anunciantes = [],
-  placeholderAnunciante
+  placeholderAnunciante,
+  veiculoFipe
 }: {
   valor: DadosPlanilha
   onChange: (d: DadosPlanilha) => void
   anunciantes?: string[]
   placeholderAnunciante?: string
+  /** Com o veículo, aparece o botão que busca a FIPE sozinho. */
+  veiculoFipe?: VeiculoFipe | null
 }): React.JSX.Element {
   const erros = errosPlanilha(valor)
   const mudar = (parcial: Partial<DadosPlanilha>): void => onChange({ ...valor, ...parcial })
@@ -108,6 +113,7 @@ export function CamposPlanilha({
         erro={erros.valorCompra}
         onChange={(valorCompra) => mudar({ valorCompra })}
       />
+      {veiculoFipe && <BuscarFipe veiculo={veiculoFipe} automatico={!valor.fipe.trim()} onValor={(v) => mudar({ fipe: textoDeDecimal(v) })} />}
       <Campo rotulo="Classificação">
         {(p) => (
           <Selecao

@@ -23,5 +23,12 @@ export const CANAIS = {
   atualizacaoProcurar: 'atualizacao:procurar',
   atualizacaoReiniciar: 'atualizacao:reiniciar',
   appNovidades: 'app:novidades',
-  eventoAtualizacao: 'evento:atualizacao'
+  eventoAtualizacao: 'evento:atualizacao',
+  fipeMeses: 'fipe:meses',
+  fipeMarcas: 'fipe:marcas',
+  fipeModelos: 'fipe:modelos',
+  fipeAnos: 'fipe:anos',
+  fipeComparar: 'fipe:comparar',
+  fipeVeiculo: 'fipe:veiculo',
+  fipeLembrar: 'fipe:lembrar'
 } as const

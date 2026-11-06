@@ -68,6 +68,33 @@ export const contadorSchema = z.object({
 })
 export type Contador = z.infer<typeof contadorSchema>
 
+const codigoFipe = z.number().int().positive().max(1_000_000)
+
+export const fipeConsultaSchema = z.object({
+  referencia: codigoFipe,
+  marca: codigoFipe.optional(),
+  modelo: codigoFipe.optional(),
+  ano: z.string().regex(/^\d{4}-\d{1,2}$/).optional()
+})
+
+export const fipeVeiculoSchema = z.object({
+  descricao: z.string().trim().min(1).max(200),
+  marca: z.string().max(80).nullable(),
+  anoModelo: z.number().int().min(1950).max(2101).nullable(),
+  referencia: codigoFipe.optional()
+})
+
+export const fipeLembrarSchema = z.object({
+  descricao: z.string().trim().min(1).max(200),
+  anoModelo: z.number().int().min(1950).max(2101),
+  escolha: z.object({
+    marca: codigoFipe,
+    modelo: codigoFipe,
+    ano: z.string().regex(/^\d{4}-\d{1,2}$/),
+    nome: z.string().max(200)
+  })
+})
+
 export const urlExternaSchema = z
   .string()
   .url()

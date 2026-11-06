@@ -6,6 +6,7 @@ import { Campo, Input } from '@renderer/components/ui/campo'
 import { listarAnunciantes } from '@renderer/features/planilha/api'
 import { CamposPlanilha } from '@renderer/features/planilha/campos'
 import { errosPlanilha, type DadosPlanilha } from '@renderer/features/planilha/dados'
+import type { VeiculoFipe } from '@shared/fipe'
 import { listarLojas } from './api'
 import { AreaTexto, Rodape, Selecao } from './componentes'
 
@@ -19,10 +20,12 @@ export interface DadosValor {
 
 export function PassoValor({
   inicial,
+  veiculoFipe,
   onVoltar,
   onAvancar
 }: {
   inicial: DadosValor
+  veiculoFipe?: VeiculoFipe | null
   onVoltar: () => void
   onAvancar: (d: DadosValor & { centavos: number; lojaId: number }) => void
 }): React.JSX.Element {
@@ -105,6 +108,7 @@ export function PassoValor({
               onChange={setPlanilha}
               anunciantes={anunciantes.data}
               placeholderAnunciante={loja ? loja.nome.toUpperCase() : undefined}
+              veiculoFipe={veiculoFipe}
             />
           </div>
         </>
