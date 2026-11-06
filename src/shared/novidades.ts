@@ -9,6 +9,15 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    versao: '1.2.0',
+    data: '2026-11-06',
+    itens: [
+      'O Painel agora conta as vendas pela data da venda, igual à aba Planilha.',
+      'A coluna Anunciante da Planilha volta a vir preenchida com a loja da proposta.',
+      'Tipo de venda ganhou as opções FUNCIONÁRIO e COTAÇÃO.'
+    ]
+  },
+  {
     versao: '1.1.0',
     data: '2026-10-28',
     itens: [

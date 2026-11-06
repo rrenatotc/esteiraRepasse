@@ -119,7 +119,7 @@ describe('planilha_vendas', () => {
       faturado: 'SIM'
     })
     await expect(editar(vendedorA, id, { tipo_venda: 'outro' })).rejects.toThrow(
-      'Tipo de venda deve ser GRUPO ou PACOTE.'
+      'Tipo de venda deve ser GRUPO, PACOTE, FUNCIONÁRIO ou COTAÇÃO.'
     )
     await expect(editar(vendedorA, id, { fipe: 'abc' })).rejects.toThrow(/Valor inválido em "fipe"/)
   })

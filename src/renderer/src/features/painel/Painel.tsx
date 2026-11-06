@@ -1,4 +1,5 @@
-// RF17: painel do gestor. Números do período, faturado por loja da proposta,
+// RF17: painel do gestor. Números do período pela data da venda (igual à
+// aba Planilha), vendido por loja da proposta,
 // o que está em andamento agora e os últimos 12 meses. RF18: exportação.
 // Gráficos de uma série só: uma cor (azul-placa), sem legenda, valores em
 // texto ao lado ou no tooltip, e uma visão em tabela.
@@ -23,6 +24,7 @@ interface Indicadores {
   registradas: number
   canceladas: number
   faturadas: number
+  com_nf: number
   valor_faturado: Numero
   ticket_medio: Numero | null
   horas_ate_faturar: Numero | null
@@ -78,7 +80,7 @@ function Secao({ titulo, acao, children }: { titulo: string; acao?: ReactNode; c
   )
 }
 
-/** Tabela com barra embutida: cada linha é uma loja, a barra é o faturado. */
+/** Tabela com barra embutida: cada linha é uma loja, a barra é o vendido. */
 function PorLoja({ lojas }: { lojas: Indicadores['por_loja'] }): React.JSX.Element {
   const max = Math.max(1, ...lojas.map((l) => centavos(l.valor_faturado)))
   const ordenadas = [...lojas].sort((a, b) => centavos(b.valor_faturado) - centavos(a.valor_faturado) || a.codigo.localeCompare(b.codigo))
@@ -87,9 +89,9 @@ function PorLoja({ lojas }: { lojas: Indicadores['por_loja'] }): React.JSX.Eleme
       <thead>
         <tr className="text-left text-[12px] text-grafite">
           <th className="pb-2 font-medium">Loja da proposta</th>
-          <th className="pb-2 font-medium" aria-label="Faturado (barra)" />
-          <th className="pb-2 text-right font-medium">Faturado</th>
-          <th className="pb-2 text-right font-medium">NFs</th>
+          <th className="pb-2 font-medium" aria-label="Vendido (barra)" />
+          <th className="pb-2 text-right font-medium">Vendido</th>
+          <th className="pb-2 text-right font-medium">Vendas</th>
           <th className="pb-2 text-right font-medium">Registradas</th>
         </tr>
       </thead>
@@ -159,7 +161,7 @@ function PorMes({ meses }: { meses: Indicadores['por_mes'] }): React.JSX.Element
               tabIndex={0}
               onFocus={() => setFoco(i)}
               onBlur={() => setFoco(null)}
-              aria-label={`${nomeMes(m.mes, true)}: ${reais(m.valor_faturado)}, ${m.faturadas} NFs`}
+              aria-label={`${nomeMes(m.mes, true)}: ${reais(m.valor_faturado)}, ${m.faturadas} vendas`}
             >
               {rotulado && foco === null && (
                 <span className="numeros absolute text-[11px] whitespace-nowrap text-grafite" style={{ bottom: h + 4 }}>
@@ -189,7 +191,7 @@ function PorMes({ meses }: { meses: Indicadores['por_mes'] }): React.JSX.Element
         >
           <p className="font-medium capitalize">{nomeMes(meses[foco].mes, true)}</p>
           <p className="numeros">{reais(meses[foco].valor_faturado)}</p>
-          <p className="numeros text-grafite">{meses[foco].faturadas} NFs</p>
+          <p className="numeros text-grafite">{meses[foco].faturadas} vendas</p>
         </div>
       )}
     </div>
@@ -202,8 +204,8 @@ function TabelaMeses({ meses }: { meses: Indicadores['por_mes'] }): React.JSX.El
       <thead>
         <tr className="text-left text-[12px] text-grafite">
           <th className="pb-2 font-medium">Mês</th>
-          <th className="pb-2 text-right font-medium">Faturado</th>
-          <th className="pb-2 text-right font-medium">NFs</th>
+          <th className="pb-2 text-right font-medium">Vendido</th>
+          <th className="pb-2 text-right font-medium">Vendas</th>
         </tr>
       </thead>
       <tbody className="numeros">
@@ -258,8 +260,8 @@ export function Painel(): React.JSX.Element {
       {r && (
         <div className="flex flex-col gap-6">
           <div className="grid grid-cols-3 gap-x-8 gap-y-5 border border-linha bg-superficie p-5 xl:grid-cols-6">
-            <Numeral rotulo="Faturado" valor={reais(r.valor_faturado)} detalhe="pela data da NF" />
-            <Numeral rotulo="NFs emitidas" valor={r.faturadas} />
+            <Numeral rotulo="Vendido" valor={reais(r.valor_faturado)} detalhe="pela data da venda, igual à Planilha" />
+            <Numeral rotulo="Vendas" valor={r.faturadas} detalhe={`${r.com_nf} com NF emitida`} />
             <Numeral rotulo="Ticket médio" valor={r.ticket_medio === null ? '—' : reais(r.ticket_medio)} />
             <Numeral
               rotulo="Tempo até faturar"
@@ -271,7 +273,7 @@ export function Painel(): React.JSX.Element {
           </div>
 
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-            <Secao titulo="Faturado por loja da proposta">
+            <Secao titulo="Vendido por loja da proposta">
               <PorLoja lojas={r.por_loja} />
             </Secao>
             <Secao titulo="Em andamento agora">
@@ -280,7 +282,7 @@ export function Painel(): React.JSX.Element {
           </div>
 
           <Secao
-            titulo="Faturado nos últimos 12 meses"
+            titulo="Vendido nos últimos 12 meses"
             acao={
               <button onClick={() => setTabela((t) => !t)} className="text-[13px] text-azul-placa hover:underline">
                 {tabela ? 'Ver gráfico' : 'Ver como tabela'}

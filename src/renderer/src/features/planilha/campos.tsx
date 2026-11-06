@@ -91,6 +91,8 @@ export function CamposPlanilha({
             <option value="">—</option>
             <option value="GRUPO">GRUPO</option>
             <option value="PACOTE">PACOTE</option>
+            <option value="FUNCIONÁRIO">FUNCIONÁRIO</option>
+            <option value="COTAÇÃO">COTAÇÃO</option>
           </Selecao>
         )}
       </Campo>
