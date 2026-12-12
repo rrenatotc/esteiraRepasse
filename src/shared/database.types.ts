@@ -1,16 +1,10 @@
-export type Json =
-  | string
-  | number
-  | boolean
-  | null
-  | { [key: string]: Json | undefined }
-  | Json[]
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
 
 export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.18"
+    PostgrestVersion: '14.18'
   }
   public: {
     Tables: {
@@ -43,44 +37,44 @@ export type Database = {
           autor_id: string
           comentario: string | null
           created_at: string
-          de_status: Database["public"]["Enums"]["status_demanda"] | null
+          de_status: Database['public']['Enums']['status_demanda'] | null
           demanda_id: string
           id: number
-          para_status: Database["public"]["Enums"]["status_demanda"]
+          para_status: Database['public']['Enums']['status_demanda']
         }
         Insert: {
           autor_id: string
           comentario?: string | null
           created_at?: string
-          de_status?: Database["public"]["Enums"]["status_demanda"] | null
+          de_status?: Database['public']['Enums']['status_demanda'] | null
           demanda_id: string
           id?: never
-          para_status: Database["public"]["Enums"]["status_demanda"]
+          para_status: Database['public']['Enums']['status_demanda']
         }
         Update: {
           autor_id?: string
           comentario?: string | null
           created_at?: string
-          de_status?: Database["public"]["Enums"]["status_demanda"] | null
+          de_status?: Database['public']['Enums']['status_demanda'] | null
           demanda_id?: string
           id?: never
-          para_status?: Database["public"]["Enums"]["status_demanda"]
+          para_status?: Database['public']['Enums']['status_demanda']
         }
         Relationships: [
           {
-            foreignKeyName: "demanda_eventos_autor_id_fkey"
-            columns: ["autor_id"]
+            foreignKeyName: 'demanda_eventos_autor_id_fkey'
+            columns: ['autor_id']
             isOneToOne: false
-            referencedRelation: "perfis"
-            referencedColumns: ["id"]
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "demanda_eventos_demanda_id_fkey"
-            columns: ["demanda_id"]
+            foreignKeyName: 'demanda_eventos_demanda_id_fkey'
+            columns: ['demanda_id']
             isOneToOne: false
-            referencedRelation: "demandas"
-            referencedColumns: ["id"]
-          },
+            referencedRelation: 'demandas'
+            referencedColumns: ['id']
+          }
         ]
       }
       demandas: {
@@ -89,6 +83,14 @@ export type Database = {
           created_at: string
           data_emissao_nf: string | null
           data_emissao_proposta: string | null
+          data_liberacao: string | null
+          documento_veiculo: Database['public']['Enums']['documento_veiculo'] | null
+          etapa_desde: string | null
+          etapa_documento: Database['public']['Enums']['etapa_documento'] | null
+          observacao_documento: string | null
+          observacao_em: string | null
+          observacao_autor: string | null
+          pasta: string | null
           id: string
           loja_proposta_id: number
           lojista_id: string
@@ -99,7 +101,7 @@ export type Database = {
           placa: string
           placa_busca: string
           responsavel_id: string | null
-          status: Database["public"]["Enums"]["status_demanda"]
+          status: Database['public']['Enums']['status_demanda']
           status_desde: string
           updated_at: string
           valor_venda: number
@@ -122,7 +124,7 @@ export type Database = {
           placa: string
           placa_busca: string
           responsavel_id?: string | null
-          status?: Database["public"]["Enums"]["status_demanda"]
+          status?: Database['public']['Enums']['status_demanda']
           status_desde?: string
           updated_at?: string
           valor_venda: number
@@ -145,7 +147,7 @@ export type Database = {
           placa?: string
           placa_busca?: string
           responsavel_id?: string | null
-          status?: Database["public"]["Enums"]["status_demanda"]
+          status?: Database['public']['Enums']['status_demanda']
           status_desde?: string
           updated_at?: string
           valor_venda?: number
@@ -155,40 +157,40 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "demandas_loja_proposta_id_fkey"
-            columns: ["loja_proposta_id"]
+            foreignKeyName: 'demandas_loja_proposta_id_fkey'
+            columns: ['loja_proposta_id']
             isOneToOne: false
-            referencedRelation: "lojas"
-            referencedColumns: ["id"]
+            referencedRelation: 'lojas'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "demandas_lojista_id_fkey"
-            columns: ["lojista_id"]
+            foreignKeyName: 'demandas_lojista_id_fkey'
+            columns: ['lojista_id']
             isOneToOne: false
-            referencedRelation: "lojistas"
-            referencedColumns: ["id"]
+            referencedRelation: 'lojistas'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "demandas_responsavel_id_fkey"
-            columns: ["responsavel_id"]
+            foreignKeyName: 'demandas_responsavel_id_fkey'
+            columns: ['responsavel_id']
             isOneToOne: false
-            referencedRelation: "perfis"
-            referencedColumns: ["id"]
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "demandas_veiculo_id_fkey"
-            columns: ["veiculo_id"]
+            foreignKeyName: 'demandas_veiculo_id_fkey'
+            columns: ['veiculo_id']
             isOneToOne: false
-            referencedRelation: "veiculos"
-            referencedColumns: ["id"]
+            referencedRelation: 'veiculos'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "demandas_vendedor_id_fkey"
-            columns: ["vendedor_id"]
+            foreignKeyName: 'demandas_vendedor_id_fkey'
+            columns: ['vendedor_id']
             isOneToOne: false
-            referencedRelation: "perfis"
-            referencedColumns: ["id"]
-          },
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          }
         ]
       }
       importacoes_estoque: {
@@ -236,12 +238,12 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "importacoes_estoque_autor_id_fkey"
-            columns: ["autor_id"]
+            foreignKeyName: 'importacoes_estoque_autor_id_fkey'
+            columns: ['autor_id']
             isOneToOne: false
-            referencedRelation: "perfis"
-            referencedColumns: ["id"]
-          },
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          }
         ]
       }
       lojas: {
@@ -249,6 +251,7 @@ export type Database = {
           ativa: boolean
           codigo: string
           created_at: string
+          empresa_acordo_id: number | null
           id: number
           nome: string
         }
@@ -263,6 +266,7 @@ export type Database = {
           ativa?: boolean
           codigo?: string
           created_at?: string
+          empresa_acordo_id?: number | null
           id?: never
           nome?: string
         }
@@ -281,9 +285,14 @@ export type Database = {
           razao_social: string
           situacao_cadastral: string | null
           telefone: string | null
-          tipo: Database["public"]["Enums"]["tipo_documento"]
+          tipo: Database['public']['Enums']['tipo_documento']
           uf: string | null
           updated_at: string
+          whatsapp: string | null
+          endereco: string | null
+          bairro: string | null
+          cep: string | null
+          pasta_documentos: string | null
         }
         Insert: {
           cidade?: string | null
@@ -297,8 +306,12 @@ export type Database = {
           razao_social: string
           situacao_cadastral?: string | null
           telefone?: string | null
-          tipo: Database["public"]["Enums"]["tipo_documento"]
+          tipo: Database['public']['Enums']['tipo_documento']
           uf?: string | null
+          endereco?: string | null
+          bairro?: string | null
+          cep?: string | null
+          pasta_documentos?: string | null
           updated_at?: string
         }
         Update: {
@@ -313,18 +326,22 @@ export type Database = {
           razao_social?: string
           situacao_cadastral?: string | null
           telefone?: string | null
-          tipo?: Database["public"]["Enums"]["tipo_documento"]
+          tipo?: Database['public']['Enums']['tipo_documento']
           uf?: string | null
+          endereco?: string | null
+          bairro?: string | null
+          cep?: string | null
+          pasta_documentos?: string | null
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "lojistas_created_by_fkey"
-            columns: ["created_by"]
+            foreignKeyName: 'lojistas_created_by_fkey'
+            columns: ['created_by']
             isOneToOne: false
-            referencedRelation: "perfis"
-            referencedColumns: ["id"]
-          },
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          }
         ]
       }
       perfis: {
@@ -335,7 +352,7 @@ export type Database = {
           id: string
           loja_id: number | null
           nome: string
-          papel: Database["public"]["Enums"]["papel_usuario"]
+          papel: Database['public']['Enums']['papel_usuario']
           updated_at: string
         }
         Insert: {
@@ -345,7 +362,7 @@ export type Database = {
           id: string
           loja_id?: number | null
           nome: string
-          papel?: Database["public"]["Enums"]["papel_usuario"]
+          papel?: Database['public']['Enums']['papel_usuario']
           updated_at?: string
         }
         Update: {
@@ -355,17 +372,17 @@ export type Database = {
           id?: string
           loja_id?: number | null
           nome?: string
-          papel?: Database["public"]["Enums"]["papel_usuario"]
+          papel?: Database['public']['Enums']['papel_usuario']
           updated_at?: string
         }
         Relationships: [
           {
-            foreignKeyName: "perfis_loja_id_fkey"
-            columns: ["loja_id"]
+            foreignKeyName: 'perfis_loja_id_fkey'
+            columns: ['loja_id']
             isOneToOne: false
-            referencedRelation: "lojas"
-            referencedColumns: ["id"]
-          },
+            referencedRelation: 'lojas'
+            referencedColumns: ['id']
+          }
         ]
       }
       planilha_vendas: {
@@ -443,26 +460,26 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "planilha_vendas_demanda_id_fkey"
-            columns: ["demanda_id"]
+            foreignKeyName: 'planilha_vendas_demanda_id_fkey'
+            columns: ['demanda_id']
             isOneToOne: true
-            referencedRelation: "demandas"
-            referencedColumns: ["id"]
+            referencedRelation: 'demandas'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "planilha_vendas_updated_by_fkey"
-            columns: ["updated_by"]
+            foreignKeyName: 'planilha_vendas_updated_by_fkey'
+            columns: ['updated_by']
             isOneToOne: false
-            referencedRelation: "perfis"
-            referencedColumns: ["id"]
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "planilha_vendas_vendedor_id_fkey"
-            columns: ["vendedor_id"]
+            foreignKeyName: 'planilha_vendas_vendedor_id_fkey'
+            columns: ['vendedor_id']
             isOneToOne: false
-            referencedRelation: "perfis"
-            referencedColumns: ["id"]
-          },
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
+          }
         ]
       }
       veiculos: {
@@ -471,6 +488,8 @@ export type Database = {
           ano_modelo: number | null
           chassi: string | null
           codigo_bravos: string | null
+          documento_veiculo: Database['public']['Enums']['documento_veiculo'] | null
+          renavam: string | null
           cor: string | null
           created_at: string
           created_by: string | null
@@ -495,6 +514,8 @@ export type Database = {
           ano_modelo?: number | null
           chassi?: string | null
           codigo_bravos?: string | null
+          documento_veiculo?: Database['public']['Enums']['documento_veiculo'] | null
+          renavam?: string | null
           cor?: string | null
           created_at?: string
           created_by?: string | null
@@ -519,6 +540,8 @@ export type Database = {
           ano_modelo?: number | null
           chassi?: string | null
           codigo_bravos?: string | null
+          documento_veiculo?: Database['public']['Enums']['documento_veiculo'] | null
+          renavam?: string | null
           cor?: string | null
           created_at?: string
           created_by?: string | null
@@ -540,38 +563,293 @@ export type Database = {
         }
         Relationships: [
           {
-            foreignKeyName: "veiculos_created_by_fkey"
-            columns: ["created_by"]
+            foreignKeyName: 'veiculos_created_by_fkey'
+            columns: ['created_by']
             isOneToOne: false
-            referencedRelation: "perfis"
-            referencedColumns: ["id"]
+            referencedRelation: 'perfis'
+            referencedColumns: ['id']
           },
           {
-            foreignKeyName: "veiculos_ultima_importacao_id_fkey"
-            columns: ["ultima_importacao_id"]
+            foreignKeyName: 'veiculos_ultima_importacao_id_fkey'
+            columns: ['ultima_importacao_id']
             isOneToOne: false
-            referencedRelation: "importacoes_estoque"
-            referencedColumns: ["id"]
-          },
+            referencedRelation: 'importacoes_estoque'
+            referencedColumns: ['id']
+          }
         ]
+      }
+      whatsapp_conversas: {
+        Row: {
+          created_at: string
+          grupo: boolean
+          id: string
+          lojista_id: string | null
+          nao_lidas: number
+          nome: string | null
+          ultima_mensagem: string | null
+          ultima_mensagem_em: string | null
+          whatsapp: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          lojista_id?: string | null
+          nao_lidas?: number
+          nome?: string | null
+          ultima_mensagem?: string | null
+          ultima_mensagem_em?: string | null
+          whatsapp: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          lojista_id?: string | null
+          nao_lidas?: number
+          nome?: string | null
+          ultima_mensagem?: string | null
+          ultima_mensagem_em?: string | null
+          whatsapp?: string
+        }
+        Relationships: []
+      }
+      whatsapp_mensagens: {
+        Row: {
+          autor_id: string | null
+          autor_nome: string | null
+          conversa_id: string | null
+          created_at: string
+          demanda_id: string | null
+          direcao: string
+          enviada_em: string | null
+          erro: string | null
+          id: string
+          lojista_id: string | null
+          midia_caminho: string | null
+          midia_nome: string | null
+          processada_em: string | null
+          status: string
+          tentativas: number
+          texto: string
+          tipo: string
+          wa_id: string | null
+        }
+        Insert: {
+          autor_id?: string | null
+          conversa_id?: string | null
+          created_at?: string
+          demanda_id?: string | null
+          direcao: string
+          enviada_em?: string | null
+          erro?: string | null
+          id?: string
+          lojista_id?: string | null
+          status?: string
+          tentativas?: number
+          texto?: string
+          tipo?: string
+          wa_id?: string | null
+        }
+        Update: {
+          autor_id?: string | null
+          conversa_id?: string | null
+          created_at?: string
+          demanda_id?: string | null
+          direcao?: string
+          enviada_em?: string | null
+          erro?: string | null
+          id?: string
+          lojista_id?: string | null
+          status?: string
+          tentativas?: number
+          texto?: string
+          tipo?: string
+          wa_id?: string | null
+        }
+        Relationships: []
+      }
+      contatos_processo: {
+        Row: {
+          chave: string
+          nome: string
+          telefone: string | null
+          updated_at: string
+          whatsapp: string | null
+        }
+        Insert: { [_ in never]: never }
+        Update: {
+          nome?: string
+          telefone?: string | null
+        }
+        Relationships: []
+      }
+      demanda_documentos: {
+        Row: {
+          arquivo: string | null
+          autor_id: string
+          created_at: string
+          dados: Json
+          data_documento: string | null
+          demanda_id: string
+          id: string
+          numero: string | null
+          tipo: string
+        }
+        Insert: { [_ in never]: never }
+        Update: { [_ in never]: never }
+        Relationships: []
+      }
+      demanda_etapas: {
+        Row: {
+          autor_id: string
+          comentario: string | null
+          created_at: string
+          de_etapa: Database['public']['Enums']['etapa_documento'] | null
+          demanda_id: string
+          id: number
+          para_etapa: Database['public']['Enums']['etapa_documento']
+        }
+        Insert: { [_ in never]: never }
+        Update: { [_ in never]: never }
+        Relationships: []
+      }
+      empresas_acordo: {
+        Row: {
+          cidade: string
+          cnpj: string
+          created_at: string
+          id: number
+          procuradores: string
+          razao_social: string
+        }
+        Insert: {
+          cidade?: string
+          cnpj: string
+          procuradores?: string
+          razao_social: string
+        }
+        Update: {
+          cidade?: string
+          cnpj?: string
+          procuradores?: string
+          razao_social?: string
+        }
+        Relationships: []
+      }
+      modelos_documento: {
+        Row: {
+          chave: string
+          texto: string
+          titulo: string
+          updated_at: string
+        }
+        Insert: { [_ in never]: never }
+        Update: {
+          texto?: string
+          titulo?: string
+        }
+        Relationships: []
+      }
+      whatsapp_status: {
+        Row: {
+          atualizado_em: string
+          conectado: boolean
+          id: number
+          numero: string | null
+        }
+        Insert: {
+          atualizado_em?: string
+          conectado?: boolean
+          id?: number
+          numero?: string | null
+        }
+        Update: {
+          atualizado_em?: string
+          conectado?: boolean
+          id?: number
+          numero?: string | null
+        }
+        Relationships: []
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      cancelar_aviso: { Args: { p_mensagem: string }; Returns: undefined }
+      confirmar_aviso: {
+        Args: { p_mensagem: string; p_telefone?: string }
+        Returns: Database["public"]["Tables"]["whatsapp_mensagens"]["Row"]
+      }
+      apagar_conversa: { Args: { p_bloquear?: boolean; p_conversa: string }; Returns: undefined }
+      marcar_midia_processada: { Args: { p_mensagem: string }; Returns: undefined }
+      midias_grupo_pendentes: {
+        Args: never
+        Returns: { autor_nome: string | null; created_at: string; id: string; midia_caminho: string; midia_nome: string | null }[]
+      }
+      avancar_etapa: {
+        Args: {
+          p_comentario?: string
+          p_demanda: string
+          p_para: Database['public']['Enums']['etapa_documento']
+        }
+        Returns: Database['public']['Tables']['demandas']['Row']
+      }
+      anotar_processo: {
+        Args: { p_demanda: string; p_texto: string }
+        Returns: Database['public']['Tables']['demandas']['Row']
+      }
+      definir_documento_veiculo: {
+        Args: { p_demanda: string; p_tipo: Database['public']['Enums']['documento_veiculo'] }
+        Returns: Database['public']['Tables']['demandas']['Row']
+      }
+      enviar_lote_procuracoes: { Args: { p_enviar?: boolean; p_itens: Json }; Returns: number }
+      definir_pasta_demanda: { Args: { p_demanda: string; p_pasta: string }; Returns: string }
+      registrar_documento: {
+        Args: {
+          p_arquivo?: string
+          p_dados?: Json
+          p_data?: string
+          p_demanda: string
+          p_numero?: string
+          p_tipo: string
+        }
+        Returns: Database['public']['Tables']['demanda_documentos']['Row']
+      }
+      conversa_do_lojista: { Args: { p_lojista: string }; Returns: string }
+      definir_telefone_lojista: {
+        Args: { p_lojista: string; p_telefone: string }
+        Returns: Database['public']['Tables']['lojistas']['Row']
+      }
+      enviar_whatsapp: {
+        Args: { p_conversa: string; p_texto: string }
+        Returns: Database['public']['Tables']['whatsapp_mensagens']['Row']
+      }
+      marcar_conversa_lida: { Args: { p_conversa: string }; Returns: undefined }
+      normalizar_whatsapp: { Args: { p: string }; Returns: string }
+      reenviar_aviso_prazo: {
+        Args: { p_demanda: string }
+        Returns: Database['public']['Tables']['whatsapp_mensagens']['Row']
+      }
       avancar_status: {
         Args: {
           p_comentario?: string
           p_dados?: Json
           p_demanda: string
-          p_para: Database["public"]["Enums"]["status_demanda"]
+          p_para: Database['public']['Enums']['status_demanda']
         }
         Returns: {
           codigo: number
           created_at: string
           data_emissao_nf: string | null
           data_emissao_proposta: string | null
+          data_liberacao: string | null
+          documento_veiculo: Database['public']['Enums']['documento_veiculo'] | null
+          etapa_desde: string | null
+          etapa_documento: Database['public']['Enums']['etapa_documento'] | null
+          observacao_documento: string | null
+          observacao_em: string | null
+          observacao_autor: string | null
+          pasta: string | null
           id: string
           loja_proposta_id: number
           lojista_id: string
@@ -582,7 +860,7 @@ export type Database = {
           placa: string
           placa_busca: string
           responsavel_id: string | null
-          status: Database["public"]["Enums"]["status_demanda"]
+          status: Database['public']['Enums']['status_demanda']
           status_desde: string
           updated_at: string
           valor_venda: number
@@ -591,8 +869,8 @@ export type Database = {
           vendedor_id: string
         }
         SetofOptions: {
-          from: "*"
-          to: "demandas"
+          from: '*'
+          to: 'demandas'
           isOneToOne: true
           isSetofReturn: false
         }
@@ -603,6 +881,7 @@ export type Database = {
         Returns: Json
       }
       consultar_placa_publica: { Args: { p_placa: string }; Returns: Json }
+      consultar_placa_interna: { Args: { p_placa: string }; Returns: Json }
       corrigir_venda: {
         Args: {
           p_demanda: string
@@ -617,6 +896,14 @@ export type Database = {
           created_at: string
           data_emissao_nf: string | null
           data_emissao_proposta: string | null
+          data_liberacao: string | null
+          documento_veiculo: Database['public']['Enums']['documento_veiculo'] | null
+          etapa_desde: string | null
+          etapa_documento: Database['public']['Enums']['etapa_documento'] | null
+          observacao_documento: string | null
+          observacao_em: string | null
+          observacao_autor: string | null
+          pasta: string | null
           id: string
           loja_proposta_id: number
           lojista_id: string
@@ -627,7 +914,7 @@ export type Database = {
           placa: string
           placa_busca: string
           responsavel_id: string | null
-          status: Database["public"]["Enums"]["status_demanda"]
+          status: Database['public']['Enums']['status_demanda']
           status_desde: string
           updated_at: string
           valor_venda: number
@@ -636,8 +923,8 @@ export type Database = {
           vendedor_id: string
         }
         SetofOptions: {
-          from: "*"
-          to: "demandas"
+          from: '*'
+          to: 'demandas'
           isOneToOne: true
           isSetofReturn: false
         }
@@ -669,8 +956,8 @@ export type Database = {
           vendedor_id: string
         }
         SetofOptions: {
-          from: "*"
-          to: "planilha_vendas"
+          from: '*'
+          to: 'planilha_vendas'
           isOneToOne: true
           isSetofReturn: false
         }
@@ -703,8 +990,8 @@ export type Database = {
           vendedor_id: string
         }
         SetofOptions: {
-          from: "*"
-          to: "planilha_vendas"
+          from: '*'
+          to: 'planilha_vendas'
           isOneToOne: true
           isSetofReturn: false
         }
@@ -721,7 +1008,7 @@ export type Database = {
       normalizar_placa: { Args: { p: string }; Returns: string }
       papel_atual: {
         Args: never
-        Returns: Database["public"]["Enums"]["papel_usuario"]
+        Returns: Database['public']['Enums']['papel_usuario']
       }
       placa_para_mercosul: { Args: { p: string }; Returns: string }
       planilha_ano: { Args: { s: Json }; Returns: string }
@@ -754,6 +1041,14 @@ export type Database = {
           created_at: string
           data_emissao_nf: string | null
           data_emissao_proposta: string | null
+          data_liberacao: string | null
+          documento_veiculo: Database['public']['Enums']['documento_veiculo'] | null
+          etapa_desde: string | null
+          etapa_documento: Database['public']['Enums']['etapa_documento'] | null
+          observacao_documento: string | null
+          observacao_em: string | null
+          observacao_autor: string | null
+          pasta: string | null
           id: string
           loja_proposta_id: number
           lojista_id: string
@@ -764,7 +1059,7 @@ export type Database = {
           placa: string
           placa_busca: string
           responsavel_id: string | null
-          status: Database["public"]["Enums"]["status_demanda"]
+          status: Database['public']['Enums']['status_demanda']
           status_desde: string
           updated_at: string
           valor_venda: number
@@ -773,14 +1068,14 @@ export type Database = {
           vendedor_id: string
         }
         SetofOptions: {
-          from: "*"
-          to: "demandas"
+          from: '*'
+          to: 'demandas'
           isOneToOne: true
           isSetofReturn: false
         }
       }
       rotulo_status: {
-        Args: { p: Database["public"]["Enums"]["status_demanda"] }
+        Args: { p: Database['public']['Enums']['status_demanda'] }
         Returns: string
       }
       sincronizar_estoque: {
@@ -800,22 +1095,38 @@ export type Database = {
         Args: { p_placa: string }
         Returns: {
           codigo: string
-          status: Database["public"]["Enums"]["status_demanda"]
+          status: Database['public']['Enums']['status_demanda']
           status_rotulo: string
         }[]
       }
     }
     Enums: {
-      papel_usuario: "vendedor" | "repasse" | "gestor"
+      documento_veiculo: 'digital' | 'dut_verde'
+      etapa_documento:
+        | 'a_preparar'
+        | 'requerimento_entregue'
+        | 'procuracao_enviada'
+        | 'atpv_emitida'
+        | 'com_lojista'
+        | 'assinada'
+        | 'com_jorge'
+        | 'devolvida'
+        | 'acordo_com_lojista'
+        | 'acordo_assinado'
+        | 'cartorio'
+        | 'aguardando'
+        | 'finalizado'
+        | 'entregue'
+      papel_usuario: 'vendedor' | 'repasse' | 'gestor' | 'documentos'
       status_demanda:
-        | "nova"
-        | "em_proposta"
-        | "proposta_emitida"
-        | "faturada"
-        | "concluida"
-        | "pendente"
-        | "cancelada"
-      tipo_documento: "cpf" | "cnpj"
+        | 'nova'
+        | 'em_proposta'
+        | 'proposta_emitida'
+        | 'faturada'
+        | 'concluida'
+        | 'pendente'
+        | 'cancelada'
+      tipo_documento: 'cpf' | 'cnpj'
     }
     CompositeTypes: {
       [_ in never]: never
@@ -823,33 +1134,31 @@ export type Database = {
   }
 }
 
-type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
 
-type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
-    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
     | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
-    : never) = never,
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    : never) = never
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
       Row: infer R
     }
     ? R
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])
-    ? (DefaultSchema["Tables"] &
-        DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
         Row: infer R
       }
       ? R
@@ -858,23 +1167,22 @@ export type Tables<
 
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Insert: infer I
     }
     ? I
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
         Insert: infer I
       }
       ? I
@@ -883,23 +1191,22 @@ export type TablesInsert<
 
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
-    | keyof DefaultSchema["Tables"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
   TableName extends (DefaultSchemaTableNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
-    : never) = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never
 > = DefaultSchemaTableNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
       Update: infer U
     }
     ? U
     : never
-  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
-    ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
         Update: infer U
       }
       ? U
@@ -908,52 +1215,50 @@ export type TablesUpdate<
 
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
-    | keyof DefaultSchema["Enums"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
   EnumName extends (DefaultSchemaEnumNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
-    : never) = never,
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+    : never) = never
 > = DefaultSchemaEnumNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
-  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
-    ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
+    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
     : never
 
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
-    | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof DatabaseWithoutInternals },
+    keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
     schema: keyof DatabaseWithoutInternals
   }
-    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
-    : never) = never,
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    : never) = never
 > = PublicCompositeTypeNameOrOptions extends {
   schema: keyof DatabaseWithoutInternals
 }
-  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
-  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
-    ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
+    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
     : never
 
 export const Constants = {
   public: {
     Enums: {
-      papel_usuario: ["vendedor", "repasse", "gestor"],
+      papel_usuario: ['vendedor', 'repasse', 'gestor', 'documentos'],
       status_demanda: [
-        "nova",
-        "em_proposta",
-        "proposta_emitida",
-        "faturada",
-        "concluida",
-        "pendente",
-        "cancelada",
+        'nova',
+        'em_proposta',
+        'proposta_emitida',
+        'faturada',
+        'concluida',
+        'pendente',
+        'cancelada'
       ],
-      tipo_documento: ["cpf", "cnpj"],
-    },
-  },
+      tipo_documento: ['cpf', 'cnpj']
+    }
+  }
 } as const

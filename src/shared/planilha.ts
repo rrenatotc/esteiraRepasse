@@ -159,8 +159,7 @@ function linhaVenda(l: LinhaPlanilha, r: number, textos: Textos): string {
 
 /**
  * Linhas de venda a partir da 2 e, logo abaixo, os totais exatamente como na
- * planilha original (inclusive o total de G começando em G11 e o C com o
- * número da última linha).
+ * planilha original (com o C trazendo o número da última linha).
  */
 function linhasAba(linhas: LinhaPlanilha[], textos: Textos): { xml: string; ultimaLinha: number } {
   const n = linhas.length
@@ -171,7 +170,9 @@ function linhasAba(linhas: LinhaPlanilha[], textos: Textos): { xml: string; ulti
   const soma = (de: number, col: (l: LinhaPlanilha) => number | null): number =>
     linhas.slice(Math.max(0, de - 2)).reduce((s, l) => s + (col(l) ?? 0), 0)
   const totalF = soma(2, (l) => l.valor_compra)
-  const totalG = soma(11, (l) => l.valor_vendido)
+  // G soma desde a linha 2, como F. (A planilha original somava de G11 e deixava
+  // as 9 primeiras vendas de fora: o total vendido saía menor que o de compra.)
+  const totalG = soma(2, (l) => l.valor_vendido)
   const totalJ = soma(2, lucroLinha)
   const pct = totalG === 0 ? null : (totalJ / totalG) * 100
   const media = ultima === 0 ? null : totalJ / ultima
@@ -184,7 +185,7 @@ function linhasAba(linhas: LinhaPlanilha[], textos: Textos): { xml: string; ulti
       vazia(`D${t}`, 29) +
       vazia(`E${t}`, 29) +
       formula(`F${t}`, 30, `SUM(F2:F${ultima})`, totalF) +
-      formula(`G${t}`, 31, `SUM(G11:G${ultima})`, totalG) +
+      formula(`G${t}`, 31, `SUM(G2:G${ultima})`, totalG) +
       vazia(`H${t}`, 32) +
       vazia(`I${t}`, 32) +
       formula(`J${t}`, 30, `SUM(J2:K${ultima})`, totalJ) +

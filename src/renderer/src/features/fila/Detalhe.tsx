@@ -1,13 +1,21 @@
 // Painel de detalhe da demanda: dados com botão de copiar (RF12), ações do
 // status atual (RF07–RF11) e histórico (RN07).
-import { useQuery, type UseMutationResult } from '@tanstack/react-query'
+import {
+  useMutation,
+  useQuery,
+  useQueryClient,
+  type UseMutationResult
+} from '@tanstack/react-query'
 import { format, parseISO } from 'date-fns'
 import { ptBR } from 'date-fns/locale'
-import { Check, Copy } from 'lucide-react'
+import { Check, Copy, MessageCircle } from 'lucide-react'
+import { useNavigate } from 'react-router-dom'
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { formatarDocumento } from '@shared/documento'
 import { formatarBRL } from '@shared/moeda'
 import { CODIGO_DEMANDA, type StatusDemanda } from '@shared/tipos'
+import { formatarWhatsapp } from '@shared/whatsapp'
+import { useAuth } from '@renderer/app/auth'
 import { Placa } from '@renderer/components/Placa'
 import { ROTULO_STATUS, Status } from '@renderer/components/Status'
 import { Button } from '@renderer/components/ui/button'
@@ -16,7 +24,15 @@ import { AreaTexto, Mensagem } from '@renderer/features/vendas/componentes'
 import { useOnline } from '@renderer/hooks/useOnline'
 import { mensagemErro } from '@renderer/lib/erros'
 import { cn } from '@renderer/lib/utils'
+import {
+  avisosDaDemanda,
+  conversaDoLojista,
+  reenviarAviso,
+  ROTULO_ENVIO
+} from '@renderer/features/whatsapp/api'
+import { PastaDoCarro } from '@renderer/features/documentos/PastaDoCarro'
 import { listarEventos, snapshot, type DemandaFila } from './api'
+import { SeloPrazo } from './Prazo'
 import { estaParado, tempoParado, useAgora } from './tempo'
 
 export type Acao = 'proposta' | 'faturar' | 'devolver' | 'cancelar'
@@ -51,12 +67,24 @@ function Copiar({ valor, rotulo }: { valor: string; rotulo: string }): React.JSX
         copiado && 'text-status-faturada hover:text-status-faturada'
       )}
     >
-      {copiado ? <Check className="size-3.5" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
+      {copiado ? (
+        <Check className="size-3.5" aria-hidden />
+      ) : (
+        <Copy className="size-3.5" aria-hidden />
+      )}
     </button>
   )
 }
 
-function Dado({ rotulo, children, copiar }: { rotulo: string; children: ReactNode; copiar?: string }): React.JSX.Element {
+function Dado({
+  rotulo,
+  children,
+  copiar
+}: {
+  rotulo: string
+  children: ReactNode
+  copiar?: string
+}): React.JSX.Element {
   return (
     <div className="grid grid-cols-[110px_1fr_28px] items-center gap-2 py-1.5">
       <dt className="text-[13px] text-grafite">{rotulo}</dt>
@@ -82,17 +110,33 @@ function FormularioAcao({
   const [data, setData] = useState(hoje())
   const [motivo, setMotivo] = useState('')
   const primeiro = useRef<HTMLInputElement & HTMLTextAreaElement>(null)
-  useEffect(() => primeiro.current?.focus(), [acao])
+  useEffect(() => {
+    primeiro.current?.focus()
+  }, [acao])
 
   const config = {
-    proposta: { titulo: 'Registrar proposta', para: 'proposta_emitida', campo: 'proposta', botao: 'Registrar proposta' },
+    proposta: {
+      titulo: 'Registrar proposta',
+      para: 'proposta_emitida',
+      campo: 'proposta',
+      botao: 'Registrar proposta'
+    },
     faturar: { titulo: 'Faturar', para: 'faturada', campo: 'NF', botao: 'Faturar' },
-    devolver: { titulo: 'Devolver ao vendedor', para: 'pendente', campo: null, botao: 'Devolver ao vendedor' },
+    devolver: {
+      titulo: 'Devolver ao vendedor',
+      para: 'pendente',
+      campo: null,
+      botao: 'Devolver ao vendedor'
+    },
     cancelar: { titulo: 'Cancelar venda', para: 'cancelada', campo: null, botao: 'Cancelar venda' }
   }[acao] as { titulo: string; para: StatusDemanda; campo: string | null; botao: string }
 
   const comNumero = acao === 'proposta' || acao === 'faturar'
-  const valido = comNumero ? numero.trim() !== '' && data !== '' : motivo.trim() !== ''
+  // "." ou texto sem número travava a nota de verdade quando o PDF chegava.
+  const semDigito = comNumero && numero.trim() !== '' && !/\d/.test(numero)
+  const valido = comNumero
+    ? numero.trim() !== '' && !semDigito && data !== ''
+    : motivo.trim() !== ''
 
   function enviar(e: FormEvent): void {
     e.preventDefault()
@@ -103,7 +147,15 @@ function FormularioAcao({
         : acao === 'faturar'
           ? { numero_nf: numero.trim(), data_emissao_nf: data }
           : {}
-    avancar.mutate({ id: demanda.id, para: config.para, dados, comentario: comNumero ? undefined : motivo.trim() }, { onSuccess: onFechar })
+    avancar.mutate(
+      {
+        id: demanda.id,
+        para: config.para,
+        dados,
+        comentario: comNumero ? undefined : motivo.trim()
+      },
+      { onSuccess: onFechar }
+    )
   }
 
   return (
@@ -116,16 +168,51 @@ function FormularioAcao({
       {comNumero ? (
         <div className="grid grid-cols-[1fr_150px] gap-3">
           <Campo rotulo={`Número da ${config.campo}`}>
-            {(p) => <Input {...p} ref={primeiro} className="numeros" value={numero} onChange={(e) => setNumero(e.target.value)} />}
+            {(p) => (
+              <Input
+                {...p}
+                ref={primeiro}
+                className="numeros"
+                value={numero}
+                onChange={(e) => setNumero(e.target.value)}
+              />
+            )}
           </Campo>
           <Campo rotulo="Data de emissão">
-            {(p) => <Input {...p} type="date" max={hoje()} className="numeros" value={data} onChange={(e) => setData(e.target.value)} />}
+            {(p) => (
+              <Input
+                {...p}
+                type="date"
+                max={hoje()}
+                className="numeros"
+                value={data}
+                onChange={(e) => setData(e.target.value)}
+              />
+            )}
           </Campo>
         </div>
       ) : (
-        <Campo rotulo={acao === 'devolver' ? 'O que o vendedor precisa corrigir?' : 'Motivo do cancelamento'}>
-          {(p) => <AreaTexto {...p} ref={primeiro} value={motivo} onChange={(e) => setMotivo(e.target.value)} maxLength={1000} />}
+        <Campo
+          rotulo={
+            acao === 'devolver' ? 'O que o vendedor precisa corrigir?' : 'Motivo do cancelamento'
+          }
+        >
+          {(p) => (
+            <AreaTexto
+              {...p}
+              ref={primeiro}
+              value={motivo}
+              onChange={(e) => setMotivo(e.target.value)}
+              maxLength={1000}
+            />
+          )}
         </Campo>
+      )}
+      {semDigito && (
+        <Mensagem tom="erro">
+          Digite o número da {config.campo}. Se ainda não tem, espere o PDF: ele fatura sozinho
+          ao chegar na _Entrada.
+        </Mensagem>
       )}
       {avancar.isError && <Mensagem tom="erro">{mensagemErro(avancar.error)}</Mensagem>}
       <div className="flex justify-end gap-2">
@@ -145,6 +232,105 @@ function FormularioAcao({
   )
 }
 
+const COR_ENVIO: Record<string, string> = {
+  falhou: 'text-erro',
+  sem_telefone: 'text-alerta-parado',
+  lida: 'text-status-faturada',
+  entregue: 'text-status-faturada'
+}
+
+/** Aviso de prazo pelo WhatsApp: estado do último envio, reenviar e abrir a conversa. */
+function AvisoWhatsapp({
+  demanda,
+  podeReenviar
+}: {
+  demanda: DemandaFila
+  podeReenviar: boolean
+}): React.JSX.Element | null {
+  const { perfil } = useAuth()
+  const navegar = useNavigate()
+  const queryClient = useQueryClient()
+  const online = useOnline()
+  const avisos = useQuery({
+    queryKey: ['whatsapp', 'avisos', demanda.id],
+    queryFn: () => avisosDaDemanda(demanda.id),
+    enabled: !!demanda.data_emissao_proposta,
+    refetchInterval: 15_000
+  })
+  const reenviar = useMutation({
+    mutationFn: () => reenviarAviso(demanda.id),
+    onSuccess: () =>
+      void queryClient.invalidateQueries({ queryKey: ['whatsapp', 'avisos', demanda.id] })
+  })
+  const abrir = useMutation({
+    mutationFn: () => conversaDoLojista(demanda.lojista_id),
+    onSuccess: (id) => navegar(`/app/whatsapp/${id}`)
+  })
+  if (!demanda.data_emissao_proposta) return null
+  const ultimo = avisos.data?.[0]
+  const veConversas = perfil?.papel === 'repasse' || perfil?.papel === 'gestor'
+
+  return (
+    <section
+      aria-label="Aviso pelo WhatsApp"
+      className="mt-4 flex flex-col gap-2 border border-linha bg-papel p-3"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-[13px] font-medium">Aviso de prazo no WhatsApp</p>
+        {ultimo && (
+          <span className={cn('text-[13px]', COR_ENVIO[ultimo.status] ?? 'text-grafite')}>
+            {ROTULO_ENVIO[ultimo.status] ?? ultimo.status}
+            {ultimo.enviada_em && ultimo.status !== 'pendente' && (
+              <span className="numeros text-grafite">
+                {' '}
+                · {format(parseISO(ultimo.enviada_em), 'dd/MM HH:mm')}
+              </span>
+            )}
+          </span>
+        )}
+      </div>
+      {avisos.isError && <Mensagem tom="erro">{mensagemErro(avisos.error)}</Mensagem>}
+      {avisos.data?.length === 0 && (
+        <p className="text-[13px] text-grafite">Nenhum aviso registrado para esta demanda.</p>
+      )}
+      {ultimo?.status === 'falhou' && ultimo.erro && (
+        <p className="text-[13px] text-erro">{ultimo.erro}</p>
+      )}
+      {ultimo?.status === 'sem_telefone' && (
+        <p className="text-[13px] text-alerta-parado">
+          Cadastre o WhatsApp do lojista em Lojistas e reenvie.
+        </p>
+      )}
+      {(podeReenviar || veConversas) && (
+        <div className="flex flex-wrap gap-2">
+          {podeReenviar && (
+            <Button
+              variante="secundario"
+              tamanho="sm"
+              onClick={() => reenviar.mutate()}
+              disabled={reenviar.isPending || !online}
+            >
+              {reenviar.isPending ? 'Reenviando…' : 'Reenviar aviso'}
+            </Button>
+          )}
+          {veConversas && demanda.lojista?.whatsapp && (
+            <Button
+              variante="fantasma"
+              tamanho="sm"
+              onClick={() => abrir.mutate()}
+              disabled={abrir.isPending || !online}
+            >
+              <MessageCircle className="size-3.5" aria-hidden /> Abrir conversa
+            </Button>
+          )}
+        </div>
+      )}
+      {reenviar.isError && <Mensagem tom="erro">{mensagemErro(reenviar.error)}</Mensagem>}
+      {abrir.isError && <Mensagem tom="erro">{mensagemErro(abrir.error)}</Mensagem>}
+    </section>
+  )
+}
+
 export function Detalhe({
   demanda,
   somenteLeitura,
@@ -160,10 +346,14 @@ export function Detalhe({
 }): React.JSX.Element {
   const agora = useAgora()
   const online = useOnline()
-  const eventos = useQuery({ queryKey: ['fila', 'eventos', demanda.id, demanda.status], queryFn: () => listarEventos(demanda.id) })
+  const eventos = useQuery({
+    queryKey: ['fila', 'eventos', demanda.id, demanda.status],
+    queryFn: () => listarEventos(demanda.id)
+  })
   const v = snapshot(demanda)
   const veiculo = [v.marca, v.modelo].filter(Boolean).join(' ')
-  const anos = v.ano_fabricacao || v.ano_modelo ? `${v.ano_fabricacao ?? '—'}/${v.ano_modelo ?? '—'}` : null
+  const anos =
+    v.ano_fabricacao || v.ano_modelo ? `${v.ano_fabricacao ?? '—'}/${v.ano_modelo ?? '—'}` : null
   const valor = formatarBRL(demanda.valor_venda)
   const loja = demanda.loja ? `${demanda.loja.codigo} ${demanda.loja.nome}` : '—'
   const parado = estaParado(demanda.status_desde, agora)
@@ -177,7 +367,12 @@ export function Detalhe({
           <span className="numeros font-semibold">{CODIGO_DEMANDA(demanda.codigo)}</span>
           <Status key={s} status={s} className="animate-surgir" />
         </div>
-        <p className={cn('mt-1 text-[13px]', parado ? 'font-medium text-alerta-parado' : 'text-grafite')}>
+        <p
+          className={cn(
+            'mt-1 text-[13px]',
+            parado ? 'font-medium text-alerta-parado' : 'text-grafite'
+          )}
+        >
           {ROTULO_STATUS[s]} {tempoParado(demanda.status_desde, agora)}
           {parado && ' · acima de 24 h úteis'}
         </p>
@@ -185,16 +380,25 @@ export function Detalhe({
 
       <div className="min-h-0 flex-1 overflow-auto px-5 py-4">
         <div className="mb-3 flex items-center gap-3">
-          <Placa placa={demanda.placa} className="w-[104px] [&>span:last-child]:text-[18px] [&>span:last-child]:leading-6" />
+          <Placa
+            placa={demanda.placa}
+            className="w-[104px] [&>span:last-child]:text-[18px] [&>span:last-child]:leading-6"
+          />
           <div className="min-w-0 flex-1">
             <p className="truncate font-medium">{veiculo}</p>
-            <p className="truncate text-[13px] text-grafite">{[anos, v.cor, v.km != null ? `${v.km.toLocaleString('pt-BR')} km` : null].filter(Boolean).join(' · ')}</p>
+            <p className="truncate text-[13px] text-grafite">
+              {[anos, v.cor, v.km != null ? `${v.km.toLocaleString('pt-BR')} km` : null]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
           </div>
           <Copiar valor={demanda.placa} rotulo="placa" />
         </div>
         {v.origem === 'manual' && (
           <div className="mb-3">
-            <Mensagem tom="alerta">Veículo cadastrado à mão pelo vendedor. Confira os dados no Bravos.</Mensagem>
+            <Mensagem tom="alerta">
+              Veículo cadastrado à mão pelo vendedor. Confira os dados no Bravos.
+            </Mensagem>
           </div>
         )}
 
@@ -202,8 +406,13 @@ export function Detalhe({
           <Dado rotulo="Razão social" copiar={demanda.lojista?.razao_social}>
             {demanda.lojista?.razao_social ?? '—'}
           </Dado>
-          <Dado rotulo={demanda.lojista?.tipo === 'cpf' ? 'CPF' : 'CNPJ'} copiar={demanda.lojista?.documento}>
-            <span className="numeros">{demanda.lojista ? formatarDocumento(demanda.lojista.documento) : '—'}</span>
+          <Dado
+            rotulo={demanda.lojista?.tipo === 'cpf' ? 'CPF' : 'CNPJ'}
+            copiar={demanda.lojista?.documento}
+          >
+            <span className="numeros">
+              {demanda.lojista ? formatarDocumento(demanda.lojista.documento) : '—'}
+            </span>
           </Dado>
           <Dado rotulo="Valor" copiar={valor.replace(/^R\$\s/, '')}>
             <span className="numeros font-semibold">{valor}</span>
@@ -220,6 +429,19 @@ export function Detalhe({
               </span>
             </Dado>
           )}
+          {demanda.data_liberacao && (
+            <Dado rotulo="Liberação">
+              <span className="flex items-baseline gap-2">
+                <span className="numeros">{dataBr(demanda.data_liberacao)}</span>
+                <SeloPrazo dataLiberacao={demanda.data_liberacao} status={s} agora={agora} />
+              </span>
+            </Dado>
+          )}
+          {demanda.lojista?.whatsapp && (
+            <Dado rotulo="WhatsApp" copiar={formatarWhatsapp(demanda.lojista.whatsapp)}>
+              <span className="numeros">{formatarWhatsapp(demanda.lojista.whatsapp)}</span>
+            </Dado>
+          )}
           {demanda.numero_nf && (
             <Dado rotulo="NF" copiar={demanda.numero_nf}>
               <span className="numeros">
@@ -229,6 +451,15 @@ export function Detalhe({
           )}
         </dl>
 
+        <AvisoWhatsapp demanda={demanda} podeReenviar={!somenteLeitura} />
+        {s !== 'cancelada' && (
+          <PastaDoCarro
+            demandaId={demanda.id}
+            chave={`${s}:${demanda.etapa_documento}:${demanda.documento_veiculo}`}
+            podeEditar={!somenteLeitura}
+          />
+        )}
+
         {demanda.observacao && (
           <div className="mt-3">
             <p className="text-[13px] text-grafite">Observação do vendedor</p>
@@ -237,31 +468,48 @@ export function Detalhe({
         )}
         {s === 'pendente' && demanda.motivo_ultimo && (
           <div className="mt-3">
-            <Mensagem tom="alerta">Aguardando o vendedor corrigir: {demanda.motivo_ultimo}</Mensagem>
+            <Mensagem tom="alerta">
+              Aguardando o vendedor corrigir: {demanda.motivo_ultimo}
+            </Mensagem>
           </div>
         )}
         {s === 'cancelada' && demanda.motivo_ultimo && (
-          <p className="mt-3 text-[13px] text-grafite">Motivo do cancelamento: {demanda.motivo_ultimo}</p>
+          <p className="mt-3 text-[13px] text-grafite">
+            Motivo do cancelamento: {demanda.motivo_ultimo}
+          </p>
         )}
 
         {!somenteLeitura && !['concluida', 'cancelada'].includes(s) && (
           <section aria-label="Ações" className="mt-4 flex flex-col gap-3">
             {acao ? (
-              <FormularioAcao key={acao} acao={acao} demanda={demanda} avancar={avancar} onFechar={() => setAcao(null)} />
+              <FormularioAcao
+                key={acao}
+                acao={acao}
+                demanda={demanda}
+                avancar={avancar}
+                onFechar={() => setAcao(null)}
+              />
             ) : (
               <>
                 <div className="flex flex-wrap gap-2">
                   {s === 'nova' && (
-                    <Button onClick={() => imediato('em_proposta')} disabled={avancar.isPending || !online}>
+                    <Button
+                      onClick={() => imediato('em_proposta')}
+                      disabled={avancar.isPending || !online}
+                    >
                       Assumir
                     </Button>
                   )}
-                  {s === 'em_proposta' && <Button onClick={() => setAcao('proposta')}>Registrar proposta</Button>}
-                  {s === 'proposta_emitida' && <Button onClick={() => setAcao('faturar')}>Faturar</Button>}
+                  {s === 'em_proposta' && (
+                    <Button onClick={() => setAcao('proposta')}>Registrar proposta</Button>
+                  )}
+                  {s === 'proposta_emitida' && (
+                    <Button onClick={() => setAcao('faturar')}>Faturar</Button>
+                  )}
                   {s === 'faturada' && (
-                    <Button onClick={() => imediato('concluida')} disabled={avancar.isPending || !online}>
-                      Concluir
-                    </Button>
+                    <p className="text-[13px] text-grafite">
+                      A conclusão é feita em Documentos, na aba Finalizados.
+                    </p>
                   )}
                   {['nova', 'em_proposta', 'proposta_emitida'].includes(s) && (
                     <Button variante="secundario" onClick={() => setAcao('devolver')}>
@@ -295,7 +543,9 @@ export function Detalhe({
                   </span>
                 </div>
                 <span className="text-grafite">{e.autor?.nome ?? '—'}</span>
-                {e.comentario && <p className="mt-0.5 whitespace-pre-wrap text-tinta">“{e.comentario}”</p>}
+                {e.comentario && (
+                  <p className="mt-0.5 whitespace-pre-wrap text-tinta">“{e.comentario}”</p>
+                )}
               </li>
             ))}
           </ol>

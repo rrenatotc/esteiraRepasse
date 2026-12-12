@@ -71,7 +71,7 @@ describe('registrar_venda', () => {
   it('cadastra lojista novo e reaproveita se já existir pelo documento', async () => {
     await criarVeiculo(db, 'LOJ1A11')
     await criarVeiculo(db, 'LOJ2A22')
-    const novo = { tipo: 'cnpj', documento: '12.ABC.345/01DE-35', razao_social: 'Nova Era Veículos', uf: 'rs', origem: 'brasilapi' }
+    const novo = { tipo: 'cnpj', documento: '12.ABC.345/01DE-35', razao_social: 'Nova Era Veículos', uf: 'rs', origem: 'brasilapi', telefone: '51 99876-5432' }
     const d1 = await registrar({ placa: 'LOJ1A11', lojistaId: null, lojistaNovo: novo })
     const d2 = await registrar({ placa: 'LOJ2A22', lojistaId: null, lojistaNovo: novo })
     expect(d2.lojista_id).toBe(d1.lojista_id)
@@ -90,11 +90,23 @@ describe('registrar_venda', () => {
       registrar({
         placa: 'DUP1A11',
         lojistaId: null,
-        lojistaNovo: { tipo: 'cpf', documento: '529.982.247-25', razao_social: 'Fulano de Tal' }
+        lojistaNovo: { tipo: 'cpf', documento: '529.982.247-25', razao_social: 'Fulano de Tal', telefone: '11 99999-0000' }
       })
     ).rejects.toThrow(/Já existe uma venda aberta para a placa DUP1A11/)
     expect(await contar('veiculos')).toBe(veiculosAntes)
     expect(await contar('lojistas')).toBe(lojistasAntes)
+  })
+
+  it('exige WhatsApp do lojista', async () => {
+    await criarVeiculo(db, 'TEL1A11')
+    const semTelefone = await criarLojista(db, '11144477735', null)
+    await expect(registrar({ placa: 'TEL1A11', lojistaId: semTelefone })).rejects.toThrow('Informe o WhatsApp do lojista')
+    await expect(
+      registrar({ placa: 'TEL1A11', lojistaId: null, lojistaNovo: { tipo: 'cnpj', documento: '11444777000161', razao_social: 'Sem Fone', telefone: '123' } })
+    ).rejects.toThrow('Informe o WhatsApp do lojista')
+    await como(db, { uid: vendedor }, (tx) => tx.query(`select public.definir_telefone_lojista($1, '(48) 3222-1111')`, [semTelefone]))
+    const d = await registrar({ placa: 'TEL1A11', lojistaId: semTelefone })
+    expect(d.lojista_id).toBe(semTelefone)
   })
 
   it('valida valor, placa e documento', async () => {

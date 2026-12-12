@@ -1,0 +1,56 @@
+{
+  "name": "Esteira · Status da conexão",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 60
+            }
+          ]
+        }
+      },
+      "name": "A cada 60 s",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Configuração vem do ecosystem.config.js (PM2), nunca escrita aqui.\nconst SUPA = $env.SUPABASE_URL\nconst CHAVE = $env.SUPABASE_SERVICE_KEY\nconst EVO = $env.EVOLUTION_URL\nconst EVO_CHAVE = $env.EVOLUTION_API_KEY\nconst INSTANCIA = $env.EVOLUTION_INSTANCIA\nconst http = this.helpers.httpRequest.bind(this.helpers)\nconst rpc = (fn, body) =>\n  http({\n    method: 'POST',\n    url: SUPA + '/rest/v1/rpc/' + fn,\n    headers: { apikey: CHAVE, Authorization: 'Bearer ' + CHAVE, 'Content-Type': 'application/json' },\n    body,\n    json: true\n  })\nconst esperar = (ms) => new Promise((r) => setTimeout(r, ms))\n\n// A cada minuto avisa a Esteira se o chip está conectado. Se este PC desligar,\n// a Esteira percebe pela hora da última atualização.\nlet conectado = false\nlet numero = null\ntry {\n  const r = await http({ method: 'GET', url: EVO + '/instance/connectionState/' + INSTANCIA, headers: { apikey: EVO_CHAVE }, json: true, timeout: 10000 })\n  conectado = !!(r && r.instance && r.instance.state === 'open')\n  if (conectado) {\n    const lista = await http({ method: 'GET', url: EVO + '/instance/fetchInstances?instanceName=' + INSTANCIA, headers: { apikey: EVO_CHAVE }, json: true, timeout: 10000 })\n    const inst = Array.isArray(lista) ? lista[0] : null\n    const dono = inst && (inst.ownerJid || inst.owner)\n    if (dono) numero = String(dono).split('@')[0]\n  }\n} catch (e) {\n  conectado = false\n}\nawait rpc('whatsapp_conexao', { p_conectado: conectado, p_numero: numero })\nreturn [{ json: { conectado } }]\n"
+      },
+      "name": "Conferir conexão",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "A cada 60 s": {
+      "main": [
+        [
+          {
+            "node": "Conferir conexão",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  },
+  "pinData": {}
+}

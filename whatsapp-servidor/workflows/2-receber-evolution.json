@@ -1,0 +1,53 @@
+{
+  "name": "Esteira · Receber do Evolution",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "evolution",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "name": "Webhook do Evolution",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "esteira-evolution"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Configuração vem do ecosystem.config.js (PM2), nunca escrita aqui.\nconst SUPA = $env.SUPABASE_URL\nconst CHAVE = $env.SUPABASE_SERVICE_KEY\nconst EVO = $env.EVOLUTION_URL\nconst EVO_CHAVE = $env.EVOLUTION_API_KEY\nconst INSTANCIA = $env.EVOLUTION_INSTANCIA\nconst http = this.helpers.httpRequest.bind(this.helpers)\nconst rpc = (fn, body) =>\n  http({\n    method: 'POST',\n    url: SUPA + '/rest/v1/rpc/' + fn,\n    headers: { apikey: CHAVE, Authorization: 'Bearer ' + CHAVE, 'Content-Type': 'application/json' },\n    body,\n    json: true\n  })\nconst esperar = (ms) => new Promise((r) => setTimeout(r, ms))\n\n// Tudo o que o Evolution manda (mensagens, status, conexão) chega aqui.\nconst b = $json.body || $json\nconst evento = String(b.event || '').toLowerCase().replace(/_/g, '.')\nconst d = b.data || {}\n\n// Número do contato: em conversas com LID, o telefone vem em senderPn/remoteJidAlt.\nfunction numeroDe(key) {\n  const jids = [key.remoteJid, key.senderPn, key.remoteJidAlt, key.participantAlt].filter(Boolean)\n  const pessoal = jids.find((j) => j.endsWith('@s.whatsapp.net'))\n  return pessoal ? pessoal.split('@')[0] : null\n}\n\nfunction textoDe(msg) {\n  if (!msg) return { texto: '', tipo: 'texto' }\n  if (msg.conversation) return { texto: msg.conversation, tipo: 'texto' }\n  if (msg.extendedTextMessage) return { texto: msg.extendedTextMessage.text || '', tipo: 'texto' }\n  if (msg.imageMessage) return { texto: '[imagem] ' + (msg.imageMessage.caption || ''), tipo: 'midia' }\n  if (msg.videoMessage) return { texto: '[vídeo] ' + (msg.videoMessage.caption || ''), tipo: 'midia' }\n  if (msg.audioMessage) return { texto: '[áudio]', tipo: 'midia' }\n  if (msg.documentMessage) return { texto: '[documento] ' + (msg.documentMessage.fileName || ''), tipo: 'midia' }\n  if (msg.stickerMessage) return { texto: '[figurinha]', tipo: 'midia' }\n  if (msg.locationMessage) return { texto: '[localização]', tipo: 'midia' }\n  if (msg.contactMessage) return { texto: '[contato] ' + (msg.contactMessage.displayName || ''), tipo: 'midia' }\n  return null // reação, protocolo, enquete etc.: ignora\n}\n\n// Grupo \"Tarefas\": mensagens com autor; PDFs e imagens vão para o bucket.\nconst GRUPO = $env.EVOLUTION_GRUPO_TAREFAS || ''\n\nasync function baixarMidia(m) {\n  const msg = m.message || {}\n  const doc = msg.documentMessage || (msg.documentWithCaptionMessage && msg.documentWithCaptionMessage.message && msg.documentWithCaptionMessage.message.documentMessage)\n  const img = msg.imageMessage\n  if (!doc && !img) return null\n  const nome = (doc && doc.fileName) || (img ? 'imagem.jpg' : 'documento.pdf')\n  if (!/.(pdf|jpe?g|png)$/i.test(nome)) return null\n  const r = await http({\n    method: 'POST',\n    url: EVO + '/chat/getBase64FromMediaMessage/' + INSTANCIA,\n    headers: { apikey: EVO_CHAVE, 'Content-Type': 'application/json' },\n    body: { message: { key: m.key }, convertToMp4: false },\n    json: true,\n    timeout: 60000\n  })\n  if (!r || !r.base64) return null\n  const seguro = nome.normalize('NFD').replace(/[^A-Za-z0-9.-]+/g, '-').slice(-80)\n  const caminho = 'grupo/' + m.key.id + '/' + seguro\n  await http({\n    method: 'POST',\n    url: SUPA + '/storage/v1/object/whatsapp-midia/' + caminho,\n    headers: {\n      apikey: CHAVE,\n      Authorization: 'Bearer ' + CHAVE,\n      'Content-Type': r.mimetype || (/.pdf$/i.test(nome) ? 'application/pdf' : 'image/jpeg'),\n      'x-upsert': 'true'\n    },\n    body: Buffer.from(r.base64, 'base64'),\n    json: false\n  })\n  return { caminho, nome }\n}\n\nif (evento === 'messages.upsert') {\n  for (const m of Array.isArray(d) ? d : [d]) {\n    const key = m.key || {}\n    if (key.id && GRUPO && key.remoteJid === GRUPO) {\n      const conteudo = textoDe(m.message)\n      let midia = null\n      try { midia = await baixarMidia(m) } catch (e) { midia = null }\n      if (!conteudo && !midia) continue\n      await rpc('whatsapp_receber_grupo', {\n        p_grupo: GRUPO,\n        p_nome_grupo: 'Tarefas',\n        p_autor: key.fromMe ? 'Esteira' : (m.pushName || null),\n        p_texto: ((conteudo && conteudo.texto) || (midia ? '[documento] ' + midia.nome : '')).trim(),\n        p_wa_id: key.id,\n        p_tipo: midia ? 'midia' : (conteudo ? conteudo.tipo : 'texto'),\n        p_quando: m.messageTimestamp ? new Date(Number(m.messageTimestamp) * 1000).toISOString() : null,\n        p_midia_caminho: midia ? midia.caminho : null,\n        p_midia_nome: midia ? midia.nome : null,\n        p_saida: !!key.fromMe\n      })\n      continue\n    }\n    if (!key.id || (key.remoteJid || '').endsWith('@g.us') || key.remoteJid === 'status@broadcast') continue\n    const numero = numeroDe(key)\n    const conteudo = textoDe(m.message)\n    if (!numero || !conteudo) continue\n    // Enviada pela Esteira: o envio grava o wa_id logo depois; espera um pouco\n    // para não duplicar. Se não aparecer, foi digitada no celular.\n    if (key.fromMe) await esperar(6000)\n    await rpc('whatsapp_receber', {\n      p_whatsapp: numero,\n      p_texto: conteudo.texto.trim(),\n      p_wa_id: key.id,\n      p_nome: m.pushName || null,\n      p_tipo: conteudo.tipo,\n      p_quando: m.messageTimestamp ? new Date(Number(m.messageTimestamp) * 1000).toISOString() : null,\n      p_saida: !!key.fromMe\n    })\n  }\n} else if (evento === 'messages.update') {\n  const STATUS = { SERVER_ACK: 'enviada', DELIVERY_ACK: 'entregue', READ: 'lida', PLAYED: 'lida' }\n  for (const u of Array.isArray(d) ? d : [d]) {\n    const id = u.keyId || (u.key && u.key.id) || u.messageId\n    const status = STATUS[String(u.status || (u.update && u.update.status) || '').toUpperCase()]\n    if (id && status) await rpc('whatsapp_atualizar_status', { p_wa_id: id, p_status: status })\n  }\n} else if (evento === 'connection.update') {\n  await rpc('whatsapp_conexao', {\n    p_conectado: d.state === 'open',\n    p_numero: d.wuid ? String(d.wuid).split('@')[0].split(':')[0] : null\n  })\n}\nreturn [{ json: { ok: true, evento } }]\n"
+      },
+      "name": "Gravar na Esteira",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook do Evolution": {
+      "main": [
+        [
+          {
+            "node": "Gravar na Esteira",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  },
+  "pinData": {}
+}

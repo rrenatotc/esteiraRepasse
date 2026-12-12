@@ -49,7 +49,7 @@ describe('consultar_placa_publica', () => {
 
     const r = await consultar('pub-1c34') // formato Mercosul da placa antiga
     expect(Object.keys(r!).sort()).toEqual(
-      ['data_emissao_nf', 'data_emissao_proposta', 'linha_do_tempo', 'loja', 'marca', 'modelo', 'numero_nf', 'numero_proposta', 'placa', 'status'].sort()
+      ['data_emissao_nf', 'data_emissao_proposta', 'documento_veiculo', 'etapa', 'etapas', 'linha_do_tempo', 'loja', 'marca', 'modelo', 'numero_nf', 'numero_proposta', 'placa', 'status'].sort()
     )
     expect(r).toMatchObject({
       placa: 'PUB1234',

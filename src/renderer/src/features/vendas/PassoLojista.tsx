@@ -1,10 +1,11 @@
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useEffect, useState, type FormEvent } from 'react'
 import { documentoValido, formatarDocumento, normalizarDocumento, tipoDocumento } from '@shared/documento'
+import { formatarWhatsapp, mascararTelefone, normalizarWhatsapp } from '@shared/whatsapp'
 import { Button } from '@renderer/components/ui/button'
 import { Campo, Input } from '@renderer/components/ui/campo'
 import { mensagemErro } from '@renderer/lib/erros'
-import { buscarLojista, consultarCnpj, procurarLojistas, type Lojista, type LojistaNovo } from './api'
+import { buscarLojista, consultarCnpj, definirTelefoneLojista, procurarLojistas, type Lojista, type LojistaNovo } from './api'
 import { Confirmacao, Mensagem, Rodape } from './componentes'
 
 export interface DadosLojista {
@@ -37,6 +38,7 @@ export function PassoLojista({
 }): React.JSX.Element {
   const [documento, setDocumento] = useState(inicial.documento)
   const [form, setForm] = useState<Formulario>(inicial.novo ?? VAZIO)
+  const [foneExistente, setFoneExistente] = useState('')
   const doc = normalizarDocumento(documento)
   const tipo = tipoDocumento(doc)
   const valido = documentoValido(doc)
@@ -61,6 +63,7 @@ export function PassoLojista({
   // Documento trocado: descarta o que foi preenchido para o anterior.
   useEffect(() => {
     if (doc !== inicial.documento) setForm(VAZIO)
+    setFoneExistente('')
   }, [doc, inicial.documento])
 
   // Pré-preenche com o que a BrasilAPI/OpenCNPJ devolveu.
@@ -73,13 +76,27 @@ export function PassoLojista({
 
   const lojista = valido ? existente.data : undefined
   const precisaFormulario = valido && lojista === null && (tipo === 'cpf' || !cnpj.isPending)
-  const podeAvancar = !!lojista || (precisaFormulario && form.razao_social.trim() !== '' && (!form.uf || /^[A-Za-z]{2}$/.test(form.uf)))
+  // O aviso de prazo vai pelo WhatsApp: sem número válido não segue.
+  const faltaFone = !!lojista && !lojista.whatsapp
+  const foneNovoOk = !!normalizarWhatsapp(form.telefone)
+  const podeAvancar =
+    (!!lojista && (!faltaFone || !!normalizarWhatsapp(foneExistente))) ||
+    (precisaFormulario && form.razao_social.trim() !== '' && foneNovoOk && (!form.uf || /^[A-Za-z]{2}$/.test(form.uf)))
+  const salvarFone = useMutation({
+    mutationFn: (l: Lojista) => definirTelefoneLojista(l.id, foneExistente)
+  })
 
   const set = <K extends keyof Formulario>(k: K, v: string): void => setForm({ ...form, [k]: v === '' && k !== 'razao_social' ? null : v })
 
-  function avancar(e: FormEvent): void {
+  async function avancar(e: FormEvent): Promise<void> {
     e.preventDefault()
     if (!podeAvancar || !tipo) return
+    if (lojista && faltaFone) {
+      const atualizado = await salvarFone.mutateAsync(lojista).catch(() => null)
+      if (!atualizado) return
+      onAvancar({ documento: doc, lojista: atualizado, novo: null })
+      return
+    }
     onAvancar({
       documento: doc,
       lojista: lojista ?? null,
@@ -95,7 +112,7 @@ export function PassoLojista({
         : undefined
 
   return (
-    <form onSubmit={avancar} noValidate>
+    <form onSubmit={(e) => void avancar(e)} noValidate>
       <h2 className="mb-1 text-[17px] font-semibold">Quem está comprando?</h2>
       <p className="mb-6 text-grafite">Digite o nome de um lojista já cadastrado, ou o CPF/CNPJ. CNPJ novo é consultado na Receita automaticamente.</p>
 
@@ -150,10 +167,36 @@ export function PassoLojista({
         {valido && existente.isPending && <p className="text-grafite">Procurando no cadastro…</p>}
         {lojista && (
           <Confirmacao titulo={lojista.razao_social}>
-            {[formatarDocumento(lojista.documento), lojista.nome_fantasia, lojista.cidade && `${lojista.cidade}${lojista.uf ? `/${lojista.uf}` : ''}`]
+            {[
+              formatarDocumento(lojista.documento),
+              lojista.nome_fantasia,
+              lojista.cidade && `${lojista.cidade}${lojista.uf ? `/${lojista.uf}` : ''}`,
+              lojista.whatsapp && `WhatsApp ${formatarWhatsapp(lojista.whatsapp)}`
+            ]
               .filter(Boolean)
               .join(' · ')}
           </Confirmacao>
+        )}
+        {faltaFone && (
+          <div className="animate-surgir flex w-[340px] flex-col gap-3">
+            <Mensagem tom="alerta">Esse lojista está sem WhatsApp. Informe o número: o aviso de prazo vai para ele.</Mensagem>
+            <Campo
+              rotulo="WhatsApp do lojista"
+              erro={foneExistente.length >= 14 && !normalizarWhatsapp(foneExistente) ? 'Número inválido. Use DDD + número.' : undefined}
+            >
+              {(p) => (
+                <Input
+                  {...p}
+                  className="numeros"
+                  inputMode="tel"
+                  placeholder="(11) 98765-4321"
+                  value={foneExistente}
+                  onChange={(e) => setFoneExistente(mascararTelefone(e.target.value))}
+                />
+              )}
+            </Campo>
+            {salvarFone.isError && <Mensagem tom="erro">{mensagemErro(salvarFone.error)}</Mensagem>}
+          </div>
         )}
         {valido && lojista === null && tipo === 'cnpj' && cnpj.isPending && <p className="text-grafite">Consultando o CNPJ na Receita…</p>}
 
@@ -178,8 +221,21 @@ export function PassoLojista({
                   {(p) => <Input {...p} value={form.nome_fantasia ?? ''} onChange={(e) => set('nome_fantasia', e.target.value)} />}
                 </Campo>
               )}
-              <Campo rotulo="Telefone">
-                {(p) => <Input {...p} value={form.telefone ?? ''} onChange={(e) => set('telefone', e.target.value)} />}
+              <Campo
+                rotulo="WhatsApp"
+                ajuda="Obrigatório: o aviso de prazo vai para esse número."
+                erro={form.telefone && form.telefone.length >= 14 && !foneNovoOk ? 'Número inválido. Use DDD + número.' : undefined}
+              >
+                {(p) => (
+                  <Input
+                    {...p}
+                    className="numeros"
+                    inputMode="tel"
+                    placeholder="(11) 98765-4321"
+                    value={form.telefone ?? ''}
+                    onChange={(e) => set('telefone', mascararTelefone(e.target.value))}
+                  />
+                )}
               </Campo>
               <div className="grid grid-cols-[1fr_72px] gap-4">
                 <Campo rotulo="Cidade">
@@ -198,8 +254,8 @@ export function PassoLojista({
         <Button variante="secundario" onClick={onVoltar}>
           Voltar
         </Button>
-        <Button type="submit" disabled={!podeAvancar}>
-          Continuar
+        <Button type="submit" disabled={!podeAvancar || salvarFone.isPending}>
+          {salvarFone.isPending ? 'Salvando…' : 'Continuar'}
         </Button>
       </Rodape>
     </form>

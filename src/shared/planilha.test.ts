@@ -65,7 +65,8 @@ describe('planilha de vendas', () => {
     // 12 vendas: linhas 2–13, totais na 14 (igual à original: 190 vendas → 192).
     expect(folha).toContain('<c r="C14" s="28" t="n"><v>13</v></c>')
     expect(folha).toContain('<f aca="false">SUM(F2:F13)</f><v>768000</v>')
-    expect(folha).toContain('<f aca="false">SUM(G11:G13)</f><v>198000</v>')
+    // G soma todas as vendas, como F (a original começava em G11 por engano).
+    expect(folha).toContain('<f aca="false">SUM(G2:G13)</f><v>792000</v>')
     expect(folha).toContain('<f aca="false">SUM(J2:K13)</f><v>24000</v>')
     expect(folha).toContain('<c r="K14" s="33" t="n"><f aca="false">J14/G14*100</f>')
     expect(folha).toContain('<c r="J15" s="37" t="n"><f aca="false">J14/C14</f>')

@@ -1,0 +1,56 @@
+{
+  "name": "Esteira · Enviar pendentes",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds",
+              "secondsInterval": 20
+            }
+          ]
+        }
+      },
+      "name": "A cada 20 s",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Configuração vem do ecosystem.config.js (PM2), nunca escrita aqui.\nconst SUPA = $env.SUPABASE_URL\nconst CHAVE = $env.SUPABASE_SERVICE_KEY\nconst EVO = $env.EVOLUTION_URL\nconst EVO_CHAVE = $env.EVOLUTION_API_KEY\nconst INSTANCIA = $env.EVOLUTION_INSTANCIA\nconst http = this.helpers.httpRequest.bind(this.helpers)\nconst rpc = (fn, body) =>\n  http({\n    method: 'POST',\n    url: SUPA + '/rest/v1/rpc/' + fn,\n    headers: { apikey: CHAVE, Authorization: 'Bearer ' + CHAVE, 'Content-Type': 'application/json' },\n    body,\n    json: true\n  })\nconst esperar = (ms) => new Promise((r) => setTimeout(r, ms))\n\n// Pega até 10 mensagens pendentes (a Esteira grava, o banco marca 'enviando')\n// e envia uma por vez, com pausa de 3 a 8 s para não parecer robô.\nconst lote = (await rpc('whatsapp_pegar_pendentes', { p_limite: 10 })) || []\nfor (const m of lote) {\n  try {\n    let r\n    if (m.midia_caminho) {\n      // Arquivo no bucket privado: link temporário (10 min) só para este envio.\n      const caminho = m.midia_caminho.split('/').map(encodeURIComponent).join('/')\n      const assinado = await http({\n        method: 'POST',\n        url: SUPA + '/storage/v1/object/sign/whatsapp-midia/' + caminho,\n        headers: { apikey: CHAVE, Authorization: 'Bearer ' + CHAVE, 'Content-Type': 'application/json' },\n        body: { expiresIn: 600 },\n        json: true\n      })\n      const nome = m.midia_nome || 'documento.pdf'\n      const imagem = /\\.(jpe?g|png)$/i.test(nome)\n      r = await http({\n        method: 'POST',\n        url: EVO + '/message/sendMedia/' + INSTANCIA,\n        headers: { apikey: EVO_CHAVE, 'Content-Type': 'application/json' },\n        body: {\n          number: m.whatsapp,\n          mediatype: imagem ? 'image' : 'document',\n          mimetype: imagem ? (/png$/i.test(nome) ? 'image/png' : 'image/jpeg') : 'application/pdf',\n          media: SUPA + '/storage/v1' + assinado.signedURL,\n          fileName: nome,\n          caption: m.texto\n        },\n        json: true,\n        timeout: 60000\n      })\n    } else {\n      r = await http({\n        method: 'POST',\n        url: EVO + '/message/sendText/' + INSTANCIA,\n        headers: { apikey: EVO_CHAVE, 'Content-Type': 'application/json' },\n        body: { number: m.whatsapp, text: m.texto },\n        json: true,\n        timeout: 30000\n      })\n    }\n    await rpc('whatsapp_resultado_envio', { p_id: m.id, p_ok: true, p_wa_id: (r && r.key && r.key.id) || null })\n  } catch (e) {\n    const corpo = e.response && e.response.body ? JSON.stringify(e.response.body) : ''\n    const semWhats = /exists\"?\\s*:\\s*false/.test(corpo)\n    // Erro 500 = conexão travada (PC hibernou). Reinicia a conexão no Evolution,\n    // no máximo a cada 5 min; a mensagem volta para a fila e sai na próxima volta.\n    const codigo = e.response && (e.response.status || e.response.statusCode)\n    const memoria = $getWorkflowStaticData('global')\n    if (codigo === 500 && Date.now() - (memoria.reiniciouEm || 0) > 5 * 60000) {\n      memoria.reiniciouEm = Date.now()\n      try {\n        await http({ method: 'POST', url: EVO + '/instance/restart/' + INSTANCIA, headers: { apikey: EVO_CHAVE }, json: true, timeout: 30000 })\n      } catch (_) {}\n    }\n    await rpc('whatsapp_resultado_envio', {\n      p_id: m.id,\n      p_ok: false,\n      p_erro: semWhats ? 'Esse número não tem WhatsApp.' : String(e.message || e).slice(0, 300) + (corpo ? ' ' + corpo.slice(0, 200) : '')\n    })\n  }\n  await esperar(3000 + Math.random() * 5000)\n}\nreturn [{ json: { enviadas: lote.length } }]\n"
+      },
+      "name": "Enviar pelo Evolution",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "A cada 20 s": {
+      "main": [
+        [
+          {
+            "node": "Enviar pelo Evolution",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  },
+  "pinData": {}
+}

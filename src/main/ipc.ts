@@ -18,6 +18,19 @@ import {
   fipeVeiculoSchema,
   fipeLembrarSchema,
   urlExternaSchema,
+  documentosAbrirSchema,
+  documentosAnexarSchema,
+  documentosArquivarSchema,
+  documentosBaseSchema,
+  documentosGerarSchema,
+  documentosGerarRequerimentoSchema,
+  documentosLerSchema,
+  documentosSalvarEntradaSchema,
+  documentosPastaLojistaSchema,
+  documentosPastaSchema,
+  documentosDadosClienteSchema,
+  documentosPlacaSchema,
+  documentosRejeitarSchema,
   valorSessaoSchema,
   validarPayload,
   PayloadInvalidoError,
@@ -25,7 +38,9 @@ import {
   type Config
 } from '../shared/ipc'
 import { atualizarContador } from './bandeja'
+import * as documentos from './documentos'
 import * as estoque from './estoque'
+import * as whatsappServidor from './whatsappServidor'
 import * as fipe from './fipe'
 import { novidadesDesde, type Novidade } from '../shared/novidades'
 import { estadoAtualizacao, procurarAtualizacao, reiniciarParaAtualizar } from './updater'
@@ -39,14 +54,19 @@ function validar<T>(schema: ZodType<T>, valor: unknown, canal: string): T {
   try {
     return validarPayload(schema, valor, canal)
   } catch (erro) {
-    if (erro instanceof PayloadInvalidoError) log.warn(`IPC ${canal}: payload rejeitado`, erro.problemas)
+    if (erro instanceof PayloadInvalidoError)
+      log.warn(`IPC ${canal}: payload rejeitado`, erro.problemas)
     throw erro
   }
 }
 
 function origemConfiavel(evento: IpcMainInvokeEvent): boolean {
   const janela = janelaPrincipal()
-  return !!janela && evento.sender === janela.webContents && evento.senderFrame === janela.webContents.mainFrame
+  return (
+    !!janela &&
+    evento.sender === janela.webContents &&
+    evento.senderFrame === janela.webContents.mainFrame
+  )
 }
 
 function tratar(canal: string, fn: (...args: unknown[]) => unknown): void {
@@ -57,7 +77,9 @@ function tratar(canal: string, fn: (...args: unknown[]) => unknown): void {
 }
 
 export function registrarIpc(): void {
-  tratar(CANAIS.sessaoLer, (chave) => lerSessao(validar(chaveSessaoSchema, chave, CANAIS.sessaoLer)))
+  tratar(CANAIS.sessaoLer, (chave) =>
+    lerSessao(validar(chaveSessaoSchema, chave, CANAIS.sessaoLer))
+  )
   tratar(CANAIS.sessaoSalvar, (chave, valor) =>
     salvarSessao(
       validar(chaveSessaoSchema, chave, CANAIS.sessaoSalvar),
@@ -68,22 +90,23 @@ export function registrarIpc(): void {
     removerSessao(validar(chaveSessaoSchema, chave, CANAIS.sessaoRemover))
   )
 
-  tratar(
-    CANAIS.appInfo,
-    (): AppInfo => ({
-      versao: app.getVersion(),
-      installId: store.get('installId'),
-      plataforma: process.platform
-    })
-  )
+  tratar(CANAIS.appInfo, (): AppInfo => ({
+    versao: app.getVersion(),
+    installId: store.get('installId'),
+    plataforma: process.platform
+  }))
   tratar(CANAIS.appNotificar, (n) => notificar(validar(notificacaoSchema, n, CANAIS.appNotificar)))
-  tratar(CANAIS.appContador, (n) => atualizarContador(validar(contadorSchema, n, CANAIS.appContador)))
+  tratar(CANAIS.appContador, (n) =>
+    atualizarContador(validar(contadorSchema, n, CANAIS.appContador))
+  )
   tratar(CANAIS.appAbrirExterno, (url) =>
     shell.openExternal(validar(urlExternaSchema, url, CANAIS.appAbrirExterno))
   )
 
   tratar(CANAIS.estoqueStatus, () => estoque.status())
-  tratar(CANAIS.estoqueObservar, (ativo) => estoque.observar(validar(booleanoSchema, ativo, CANAIS.estoqueObservar)))
+  tratar(CANAIS.estoqueObservar, (ativo) =>
+    estoque.observar(validar(booleanoSchema, ativo, CANAIS.estoqueObservar))
+  )
   tratar(CANAIS.estoqueEscolherPasta, () => estoque.escolherPasta())
   tratar(CANAIS.estoqueLerMaisRecente, () => estoque.lerMaisRecente())
   tratar(CANAIS.estoqueUltimaLeitura, () => estoque.obterUltimaLeitura())
@@ -95,9 +118,15 @@ export function registrarIpc(): void {
     const opcoes: Electron.SaveDialogOptions = {
       title: 'Salvar exportação',
       defaultPath: join(app.getPath('downloads'), nome),
-      filters: [xlsx ? { name: 'Planilha do Excel', extensions: ['xlsx'] } : { name: 'CSV', extensions: ['csv'] }]
+      filters: [
+        xlsx
+          ? { name: 'Planilha do Excel', extensions: ['xlsx'] }
+          : { name: 'CSV', extensions: ['csv'] }
+      ]
     }
-    const { canceled, filePath } = janela ? await dialog.showSaveDialog(janela, opcoes) : await dialog.showSaveDialog(opcoes)
+    const { canceled, filePath } = janela
+      ? await dialog.showSaveDialog(janela, opcoes)
+      : await dialog.showSaveDialog(opcoes)
     if (canceled || !filePath) return null
     await writeFile(filePath, Buffer.from(base64, 'base64'))
     log.info(`Exportação salva em ${filePath}`)
@@ -131,7 +160,65 @@ export function registrarIpc(): void {
     const { descricao, anoModelo, escolha } = validar(fipeLembrarSchema, p, CANAIS.fipeLembrar)
     fipe.lembrarEscolha(descricao, anoModelo, escolha)
   })
-  tratar(CANAIS.fipeVeiculo, (p) => fipe.fipeDoVeiculo(validar(fipeVeiculoSchema, p, CANAIS.fipeVeiculo)))
+  tratar(CANAIS.fipeVeiculo, (p) =>
+    fipe.fipeDoVeiculo(validar(fipeVeiculoSchema, p, CANAIS.fipeVeiculo))
+  )
+
+  tratar(CANAIS.whatsappServidor, () => whatsappServidor.statusServidor())
+  tratar(CANAIS.whatsappReconectar, () => whatsappServidor.reconectar())
+  tratar(CANAIS.documentosStatus, () => documentos.status())
+  tratar(CANAIS.documentosObservar, (ativo) =>
+    documentos.observar(validar(booleanoSchema, ativo, CANAIS.documentosObservar))
+  )
+  tratar(CANAIS.documentosEscolherPasta, (base) =>
+    documentos.escolherPasta(validar(documentosBaseSchema, base, CANAIS.documentosEscolherPasta))
+  )
+  tratar(CANAIS.documentosEntrada, () => documentos.entrada())
+  tratar(CANAIS.documentosRevisar, () => documentos.revisar())
+  tratar(CANAIS.documentosArquivar, (p) =>
+    documentos.arquivar(validar(documentosArquivarSchema, p, CANAIS.documentosArquivar))
+  )
+  tratar(CANAIS.documentosRejeitar, (p) =>
+    documentos.rejeitar(validar(documentosRejeitarSchema, p, CANAIS.documentosRejeitar))
+  )
+  tratar(CANAIS.documentosListar, (p) =>
+    documentos.listar(validar(documentosPastaSchema, p, CANAIS.documentosListar))
+  )
+  tratar(CANAIS.documentosAbrir, (p) =>
+    documentos.abrir(validar(documentosAbrirSchema, p, CANAIS.documentosAbrir))
+  )
+  tratar(CANAIS.documentosAnexar, (p) =>
+    documentos.anexar(validar(documentosAnexarSchema, p, CANAIS.documentosAnexar))
+  )
+  tratar(CANAIS.documentosGerar, (p) =>
+    documentos.gerar(validar(documentosGerarSchema, p, CANAIS.documentosGerar))
+  )
+  tratar(CANAIS.documentosGerarRequerimento, (p) =>
+    documentos.gerarRequerimento(
+      validar(documentosGerarRequerimentoSchema, p, CANAIS.documentosGerarRequerimento)
+    )
+  )
+  tratar(CANAIS.documentosDadosProcuracao, (p) =>
+    documentos.dadosDaProcuracao(
+      validar(documentosDadosClienteSchema, p, CANAIS.documentosDadosProcuracao)
+    )
+  )
+  tratar(CANAIS.documentosProcuracoes, (p) =>
+    documentos.procuracoesDaPlaca(validar(documentosPlacaSchema, p, CANAIS.documentosProcuracoes))
+  )
+  tratar(CANAIS.documentosSalvarEntrada, (p) =>
+    documentos.salvarNaEntrada(
+      validar(documentosSalvarEntradaSchema, p, CANAIS.documentosSalvarEntrada)
+    )
+  )
+  tratar(CANAIS.documentosLer, (p) =>
+    documentos.lerParaEnvio(validar(documentosLerSchema, p, CANAIS.documentosLer))
+  )
+  tratar(CANAIS.documentosPastaLojista, (p) =>
+    documentos.pastaDoLojista(
+      validar(documentosPastaLojistaSchema, p, CANAIS.documentosPastaLojista)
+    )
+  )
 
   tratar(CANAIS.atualizacaoEstado, () => estadoAtualizacao())
   tratar(CANAIS.atualizacaoProcurar, () => procurarAtualizacao())

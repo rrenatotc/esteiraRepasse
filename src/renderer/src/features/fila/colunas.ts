@@ -2,6 +2,7 @@
 // planilha somar; datas em dd/mm/aaaa.
 import { format, parseISO } from 'date-fns'
 import { formatarDocumento } from '@shared/documento'
+import { comQuem, ROTULO_DOCUMENTO_VEICULO, rotuloEtapa } from '@shared/documentos'
 import type { Coluna } from '@shared/exportar'
 import { centavosDeDecimal } from '@shared/moeda'
 import { CODIGO_DEMANDA } from '@shared/tipos'
@@ -29,6 +30,10 @@ export const COLUNAS_DEMANDAS: Coluna<DemandaFila>[] = [
   { titulo: 'Data proposta', valor: (d) => data(d.data_emissao_proposta) },
   { titulo: 'Nº NF', valor: (d) => d.numero_nf },
   { titulo: 'Data NF', valor: (d) => data(d.data_emissao_nf) },
+  { titulo: 'Documento do veículo', valor: (d) => (d.documento_veiculo ? ROTULO_DOCUMENTO_VEICULO[d.documento_veiculo] : null) },
+  { titulo: 'Etapa dos documentos', valor: (d) => (d.etapa_documento ? rotuloEtapa(d.etapa_documento, d.documento_veiculo) : null) },
+  { titulo: 'Com quem', valor: (d) => (d.etapa_documento ? comQuem(d.etapa_documento, d.documento_veiculo) : null) },
+  { titulo: 'Observação do processo', valor: (d) => d.observacao_documento },
   { titulo: 'Último motivo', valor: (d) => d.motivo_ultimo },
   { titulo: 'Observação', valor: (d) => d.observacao }
 ]

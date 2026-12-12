@@ -4,6 +4,7 @@ import { format, parseISO } from 'date-fns'
 import { useEffect, useState, type FormEvent } from 'react'
 import { formatarDocumento, normalizarDocumento } from '@shared/documento'
 import type { Tabela } from '@shared/tipos'
+import { formatarWhatsapp, mascararTelefone, normalizarWhatsapp } from '@shared/whatsapp'
 import { Pagina } from '@renderer/components/Pagina'
 import { Button } from '@renderer/components/ui/button'
 import { Campo, Input } from '@renderer/components/ui/campo'
@@ -19,8 +20,9 @@ type Edicao = Pick<Lojista, 'razao_social' | 'nome_fantasia' | 'telefone' | 'ema
 
 const ORIGEM: Record<string, string> = { brasilapi: 'BrasilAPI', opencnpj: 'OpenCNPJ', manual: 'Manual' }
 
-async function listar(busca: string): Promise<Lojista[]> {
+async function listar(busca: string, semWhatsapp: boolean): Promise<Lojista[]> {
   let q = supabase.from('lojistas').select('*').order('razao_social').limit(500)
+  if (semWhatsapp) q = q.is('whatsapp', null)
   const termo = busca.trim().replace(/[%,()]/g, '')
   if (termo) {
     const doc = normalizarDocumento(termo)
@@ -98,7 +100,21 @@ function Detalhe({ lojista, onSalvo }: { lojista: Lojista; onSalvo: () => void }
         </Campo>
       )}
       <div className="grid grid-cols-2 gap-4">
-        <Campo rotulo="Telefone">{(p) => <Input {...p} value={form.telefone ?? ''} onChange={(e) => set('telefone', e.target.value)} />}</Campo>
+        <Campo
+          rotulo="WhatsApp"
+          erro={form.telefone && !normalizarWhatsapp(form.telefone) ? 'Número inválido: o aviso de prazo não sai.' : undefined}
+        >
+          {(p) => (
+            <Input
+              {...p}
+              className="numeros"
+              inputMode="tel"
+              placeholder="(11) 98765-4321"
+              value={form.telefone ?? ''}
+              onChange={(e) => set('telefone', mascararTelefone(e.target.value))}
+            />
+          )}
+        </Campo>
         <Campo rotulo="E-mail">{(p) => <Input {...p} type="email" value={form.email ?? ''} onChange={(e) => set('email', e.target.value)} />}</Campo>
       </div>
       <div className="grid grid-cols-[1fr_72px] gap-4">
@@ -128,8 +144,13 @@ function Detalhe({ lojista, onSalvo }: { lojista: Lojista; onSalvo: () => void }
 export function Lojistas(): React.JSX.Element {
   const queryClient = useQueryClient()
   const [busca, setBusca] = useState('')
+  const [semWhatsapp, setSemWhatsapp] = useState(false)
   const [selecionado, setSelecionado] = useState<string | null>(null)
-  const lista = useQuery({ queryKey: ['lojistas', busca], queryFn: () => listar(busca), placeholderData: keepPreviousData })
+  const lista = useQuery({
+    queryKey: ['lojistas', busca, semWhatsapp],
+    queryFn: () => listar(busca, semWhatsapp),
+    placeholderData: keepPreviousData
+  })
   const atual = lista.data?.find((l) => l.id === selecionado) ?? null
 
   return (
@@ -144,6 +165,10 @@ export function Lojistas(): React.JSX.Element {
             onChange={(e) => setBusca(e.target.value)}
             className="mb-3 max-w-md"
           />
+          <label className="mb-3 ml-4 inline-flex items-center gap-2 text-[13px] text-grafite">
+            <input type="checkbox" checked={semWhatsapp} onChange={(e) => setSemWhatsapp(e.target.checked)} />
+            Só os sem WhatsApp
+          </label>
           {lista.isError && <p className="text-erro">{mensagemErro(lista.error)}</p>}
           <ul className="border border-linha bg-superficie" aria-label="Lojistas">
             {lista.data?.map((l) => (
@@ -152,7 +177,7 @@ export function Lojistas(): React.JSX.Element {
                   onClick={() => setSelecionado(l.id)}
                   aria-current={l.id === selecionado}
                   className={cn(
-                    'grid h-12 w-full grid-cols-[minmax(0,1fr)_170px_150px] items-center gap-3 px-4 text-left hover:bg-papel',
+                    'grid h-12 w-full grid-cols-[minmax(0,1fr)_170px_130px_150px] items-center gap-3 px-4 text-left hover:bg-papel',
                     l.id === selecionado && 'bg-superficie-selecionada hover:bg-superficie-selecionada'
                   )}
                 >
@@ -161,6 +186,9 @@ export function Lojistas(): React.JSX.Element {
                     {l.nome_fantasia && <span className="text-grafite"> · {l.nome_fantasia}</span>}
                   </span>
                   <span className="numeros text-[13px] text-grafite">{formatarDocumento(l.documento)}</span>
+                  <span className={cn('numeros text-[13px]', l.whatsapp ? 'text-grafite' : 'text-alerta-parado')}>
+                    {l.whatsapp ? formatarWhatsapp(l.whatsapp) : 'sem WhatsApp'}
+                  </span>
                   <span className="truncate text-[13px] text-grafite">{l.cidade ? `${l.cidade}${l.uf ? `/${l.uf}` : ''}` : '—'}</span>
                 </button>
               </li>
@@ -168,7 +196,7 @@ export function Lojistas(): React.JSX.Element {
           </ul>
           {lista.data?.length === 0 && (
             <p className="py-6 text-center text-grafite">
-              {busca ? 'Nenhum lojista encontrado.' : 'Nenhum lojista cadastrado ainda. Eles entram pelo registro de venda.'}
+              {busca || semWhatsapp ? 'Nenhum lojista encontrado.' : 'Nenhum lojista cadastrado ainda. Eles entram pelo registro de venda.'}
             </p>
           )}
         </div>

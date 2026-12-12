@@ -35,6 +35,8 @@ describe('gerarMatriz e nomeArquivo', () => {
   })
 
   it('nome com data e hora', () => {
-    expect(nomeArquivo('demandas', 'xlsx', new Date(2026, 9, 22, 9, 5))).toBe('demandas_2026-10-22_0905.xlsx')
+    expect(nomeArquivo('demandas', 'xlsx', new Date(2026, 9, 22, 9, 5))).toBe(
+      'demandas_2026-10-22_0905.xlsx'
+    )
   })
 })

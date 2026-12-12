@@ -5,14 +5,14 @@ import { supabase } from '@renderer/lib/supabase'
 
 export const SELECT_FILA = `
   *,
-  lojista:lojistas(razao_social, nome_fantasia, documento, tipo),
+  lojista:lojistas(razao_social, nome_fantasia, documento, tipo, whatsapp),
   loja:lojas(codigo, nome),
   vendedor:perfis!demandas_vendedor_id_fkey(nome),
   responsavel:perfis!demandas_responsavel_id_fkey(nome)
 `
 
 export type DemandaFila = Demanda & {
-  lojista: Pick<Tabela<'lojistas'>, 'razao_social' | 'nome_fantasia' | 'documento' | 'tipo'> | null
+  lojista: Pick<Tabela<'lojistas'>, 'razao_social' | 'nome_fantasia' | 'documento' | 'tipo' | 'whatsapp'> | null
   loja: Pick<Tabela<'lojas'>, 'codigo' | 'nome'> | null
   vendedor: { nome: string } | null
   responsavel: { nome: string } | null

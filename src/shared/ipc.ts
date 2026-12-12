@@ -1,6 +1,7 @@
 // Contrato de IPC entre main e renderer. Os schemas Zod são a fonte da
 // verdade: o main valida todo payload recebido com eles.
 import { z, type ZodType } from 'zod'
+import { caminhoRelativoValido } from './documentos'
 
 export { CANAIS } from './canais'
 
@@ -24,7 +25,10 @@ export const booleanoSchema = z.boolean()
 /** Exportação: o renderer gera o conteúdo, o main pergunta onde salvar. */
 export const salvarArquivoSchema = z.object({
   nome: z.string().regex(/^[\w .()-]{1,120}\.(csv|xlsx)$/),
-  base64: z.string().max(40_000_000).regex(/^[A-Za-z0-9+/=]*$/)
+  base64: z
+    .string()
+    .max(40_000_000)
+    .regex(/^[A-Za-z0-9+/=]*$/)
 })
 export type SalvarArquivo = z.infer<typeof salvarArquivoSchema>
 
@@ -74,7 +78,10 @@ export const fipeConsultaSchema = z.object({
   referencia: codigoFipe,
   marca: codigoFipe.optional(),
   modelo: codigoFipe.optional(),
-  ano: z.string().regex(/^\d{4}-\d{1,2}$/).optional()
+  ano: z
+    .string()
+    .regex(/^\d{4}-\d{1,2}$/)
+    .optional()
 })
 
 export const fipeVeiculoSchema = z.object({
@@ -93,6 +100,91 @@ export const fipeLembrarSchema = z.object({
     ano: z.string().regex(/^\d{4}-\d{1,2}$/),
     nome: z.string().max(200)
   })
+})
+
+/** Caminho relativo a uma das pastas configuradas (nunca absoluto, nunca com ".."). */
+const caminhoRelativoSchema = z.string().max(400).refine(caminhoRelativoValido, 'Caminho inválido')
+const nomeArquivoSchema = z
+  .string()
+  .min(1)
+  .max(150)
+  .regex(/^[^\\/:*?"<>|]+$/)
+  .refine((n) => n !== '.' && n !== '..', 'Nome inválido')
+const basePastaSchema = z.enum(['repasse', 'lojistas', 'procuracoes'])
+const tipoDocumentoSchema = z.enum([
+  'proposta',
+  'comprovante',
+  'nota_fiscal',
+  'procuracao_cliente',
+  'contrato_social',
+  'requerimento',
+  'acordo',
+  'acordo_assinado',
+  'atpv',
+  'atpv_assinada',
+  'outro'
+])
+
+export const documentosBaseSchema = basePastaSchema
+export const documentosPastaSchema = caminhoRelativoSchema
+export const documentosArquivarSchema = z.object({
+  origem: z.enum(['entrada', 'revisar']),
+  arquivo: nomeArquivoSchema,
+  pasta: caminhoRelativoSchema,
+  nome: nomeArquivoSchema
+})
+export const documentosRejeitarSchema = z.object({
+  arquivo: nomeArquivoSchema,
+  motivo: z.string().trim().min(1).max(500),
+  origem: z.enum(['entrada', 'revisar']).optional()
+})
+export const documentosAbrirSchema = z.object({
+  base: basePastaSchema,
+  /** Vazio abre a própria pasta configurada. */
+  caminho: z.union([z.literal(''), caminhoRelativoSchema]),
+  criar: z.boolean().optional()
+})
+export const documentosLerSchema = z.object({
+  base: basePastaSchema,
+  caminho: caminhoRelativoSchema
+})
+/** PDF vindo do grupo do WhatsApp, gravado na _Entrada para o fluxo normal. */
+export const documentosSalvarEntradaSchema = z.object({
+  nome: z
+    .string()
+    .min(1)
+    .max(150)
+    .regex(/^[^\\/:*?"<>|]+\.pdf$/i),
+  base64: z
+    .string()
+    .max(22_000_000)
+    .regex(/^[A-Za-z0-9+/=]*$/)
+})
+export const documentosAnexarSchema = z.object({
+  pasta: caminhoRelativoSchema,
+  tipo: tipoDocumentoSchema,
+  numero: z.string().max(40).nullable()
+})
+export const documentosGerarSchema = z.object({
+  pasta: caminhoRelativoSchema,
+  nome: nomeArquivoSchema.refine((n) => n.toLowerCase().endsWith('.docx'), 'Precisa ser .docx'),
+  titulo: z.string().max(200),
+  texto: z.string().min(1).max(20_000)
+})
+export const documentosGerarRequerimentoSchema = z.object({
+  pasta: caminhoRelativoSchema,
+  nome: nomeArquivoSchema.refine((n) => n.toLowerCase().endsWith('.doc'), 'Precisa ser .doc'),
+  valores: z.record(z.string().max(40), z.string().max(500))
+})
+export const documentosPlacaSchema = z.string().regex(/^[A-Za-z]{3}-?\d[A-Za-z0-9]\d{2}$/)
+export const documentosDadosClienteSchema = z.object({
+  placa: documentosPlacaSchema,
+  chassi: z.string().max(30).nullish(),
+  pasta: z.string().max(400).nullish()
+})
+export const documentosPastaLojistaSchema = z.object({
+  nomes: z.array(z.string().max(200)).max(4),
+  pasta: caminhoRelativoSchema.nullable()
 })
 
 export const urlExternaSchema = z

@@ -45,6 +45,13 @@ export async function buscarLojista(documento: string): Promise<Lojista | null> 
   return data
 }
 
+/** Completa o WhatsApp de um lojista já cadastrado. */
+export async function definirTelefoneLojista(id: string, telefone: string): Promise<Lojista> {
+  const { data, error } = await supabase.rpc('definir_telefone_lojista', { p_lojista: id, p_telefone: telefone })
+  if (error) throw error
+  return data
+}
+
 /** Lojistas já cadastrados pelo nome, nome fantasia ou parte do documento. */
 export async function procurarLojistas(busca: string): Promise<Lojista[]> {
   const termo = busca.trim().replace(/[%,()]/g, '')

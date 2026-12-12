@@ -378,7 +378,7 @@ export function Planilha(): React.JSX.Element {
   const dados = linhas.data ?? []
 
   const podeEditar = (l: LinhaVenda): boolean =>
-    perfil?.papel === 'repasse' || perfil?.papel === 'gestor' || l.vendedor_id === perfil?.id
+    perfil?.papel === 'repasse' || perfil?.papel === 'documentos' || perfil?.papel === 'gestor' || l.vendedor_id === perfil?.id
 
   const totalCompra = dados.reduce((s, l) => s + valor(l.valor_compra), 0)
   const totalVendido = dados.reduce((s, l) => s + valor(l.valor_vendido), 0)

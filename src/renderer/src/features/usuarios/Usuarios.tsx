@@ -14,7 +14,7 @@ import { mensagemErro } from '@renderer/lib/erros'
 import { supabase } from '@renderer/lib/supabase'
 import { cn } from '@renderer/lib/utils'
 
-const PAPEIS: Record<PapelUsuario, string> = { vendedor: 'Vendedor', repasse: 'Repasse', gestor: 'Gestor' }
+const PAPEIS: Record<PapelUsuario, string> = { vendedor: 'Vendedor', repasse: 'Repasse', documentos: 'Documentos', gestor: 'Gestor' }
 
 async function listarPerfis(): Promise<Perfil[]> {
   const { data, error } = await supabase.from('perfis').select('*').order('ativo').order('nome')

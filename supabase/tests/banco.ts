@@ -40,7 +40,7 @@ export async function como<T>(db: PGlite, quem: Quem, fn: (tx: Transaction) => P
 
 export async function criarUsuario(
   db: PGlite,
-  dados: { email: string; papel?: 'vendedor' | 'repasse' | 'gestor'; ativo?: boolean; loja?: string }
+  dados: { email: string; papel?: 'vendedor' | 'repasse' | 'gestor' | 'documentos'; ativo?: boolean; loja?: string }
 ): Promise<string> {
   const {
     rows: [{ id }]
@@ -73,14 +73,18 @@ export async function criarVeiculo(db: PGlite, placa: string): Promise<string> {
   return id
 }
 
-export async function criarLojista(db: PGlite, documento = '11222333000181'): Promise<string> {
+export async function criarLojista(
+  db: PGlite,
+  documento = '11222333000181',
+  telefone: string | null = '(11) 98765-4321'
+): Promise<string> {
   const {
     rows: [{ id }]
   } = await db.query<{ id: string }>(
-    `insert into public.lojistas (tipo, documento, razao_social)
-     values (case when length($1) = 11 then 'cpf' else 'cnpj' end::public.tipo_documento, $1, 'Auto JK Ltda')
+    `insert into public.lojistas (tipo, documento, razao_social, telefone)
+     values (case when length($1) = 11 then 'cpf' else 'cnpj' end::public.tipo_documento, $1, 'Auto JK Ltda', $2)
      returning id`,
-    [documento]
+    [documento, telefone]
   )
   return id
 }

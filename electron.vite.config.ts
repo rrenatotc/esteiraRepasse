@@ -15,7 +15,8 @@ function cspPorAmbiente(): Plugin {
 }
 
 export default defineConfig({
-  main: {},
+  // unpdf só existe como módulo ES: entra no bundle em vez de ficar externo.
+  main: { build: { externalizeDeps: { exclude: ['unpdf'] } } },
   preload: {},
   renderer: {
     resolve: {

@@ -1,0 +1,13 @@
+{
+  "name": "esteira-whatsapp-servidor",
+  "private": true,
+  "description": "n8n + Evolution API rodando no PC da loja, sem Docker e sem VPS.",
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "n8n": "2.45.7",
+    "pm2": "7.1.0",
+    "sqlite3": "^5.1.7"
+  }
+}

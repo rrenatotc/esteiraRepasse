@@ -13,6 +13,7 @@ files:
   - '!docs/*'
   - '!scripts/*'
   - '!screenshots/*'
+  - '!whatsapp-servidor/**'
   - '!electron.vite.config.{js,ts,mjs,cjs}'
   - '!{vitest.config.mts,playwright.config.ts}'
   - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'

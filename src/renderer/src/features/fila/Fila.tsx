@@ -5,6 +5,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { Clock } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
+import { comQuem, rotuloEtapa } from '@shared/documentos'
 import { filtrarDemandas, ORDEM_STATUS } from '@shared/fila'
 import { formatarBRL } from '@shared/moeda'
 import { CODIGO_DEMANDA, type StatusDemanda } from '@shared/tipos'
@@ -20,6 +21,7 @@ import { cn } from '@renderer/lib/utils'
 import { avancarStatus, FILTROS_PADRAO, listarFila, listarVendedores, snapshot, type DemandaFila, type Filtros } from './api'
 import { COLUNAS_DEMANDAS } from './colunas'
 import { Detalhe, type Acao, type PedidoAvanco } from './Detalhe'
+import { SeloPrazo } from './Prazo'
 import { estaParado, tempoParado, useAgora } from './tempo'
 
 const ATALHOS: [string, string][] = [
@@ -49,8 +51,16 @@ function Linha({ d, selecionada, agora, onClick }: { d: DemandaFila; selecionada
       <span aria-hidden className={cn('absolute inset-y-0 left-0 w-[3px]', COR_TRILHO[d.status])} />
       <span className="numeros font-medium">{CODIGO_DEMANDA(d.codigo)}</span>
       <Placa placa={d.placa} />
-      <span className="truncate">
-        {v.marca} {v.modelo}
+      <span className="flex min-w-0 items-baseline gap-2">
+        <span className="truncate">
+          {v.marca} {v.modelo}
+        </span>
+        <SeloPrazo dataLiberacao={d.data_liberacao} status={d.status} agora={agora} />
+        {d.status === 'faturada' && d.etapa_documento && (
+          <span className="text-[12px] whitespace-nowrap text-grafite" title={rotuloEtapa(d.etapa_documento, d.documento_veiculo)}>
+            com {comQuem(d.etapa_documento, d.documento_veiculo).toLowerCase()}
+          </span>
+        )}
       </span>
       <span className="hidden truncate text-grafite xl:block">{d.lojista?.razao_social}</span>
       <span className="numeros text-grafite" title={d.loja ? `${d.loja.codigo} ${d.loja.nome}` : undefined}>
@@ -68,7 +78,7 @@ function Linha({ d, selecionada, agora, onClick }: { d: DemandaFila; selecionada
 
 export function Fila(): React.JSX.Element {
   const { perfil } = useAuth()
-  const somenteLeitura = perfil?.papel !== 'repasse'
+  const somenteLeitura = perfil?.papel !== 'repasse' && perfil?.papel !== 'documentos'
   const { id: selecionadaId } = useParams()
   const navegar = useNavigate()
   const queryClient = useQueryClient()

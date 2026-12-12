@@ -3,17 +3,20 @@ import { useEffect } from 'react'
 import { createHashRouter, Outlet, RouterProvider, useNavigate } from 'react-router-dom'
 import { AvisoAtualizacao, Novidades } from './app/Atualizacao'
 import { AuthProvider } from './app/auth'
+import { ErroTela } from './app/ErroTela'
 import { Layout } from './app/Layout'
 import { IrParaInicio, Protegida } from './app/Protegida'
 import { Entrar } from './features/auth/Entrar'
 import { Configuracoes } from './features/configuracoes/Configuracoes'
 import { ConsultaPublica } from './features/consulta/ConsultaPublica'
+import { Documentos } from './features/documentos/Documentos'
 import { Estoque } from './features/estoque/Estoque'
 import { Fila } from './features/fila/Fila'
 import { Lojas } from './features/lojas/Lojas'
 import { Painel } from './features/painel/Painel'
 import { Planilha } from './features/planilha/Planilha'
 import { Fipe } from './features/fipe/Fipe'
+import { Conversas } from './features/whatsapp/Conversas'
 import { Lojistas } from './features/lojistas/Lojistas'
 import { Usuarios } from './features/usuarios/Usuarios'
 import { CorrigirVenda } from './features/vendas/CorrigirVenda'
@@ -42,6 +45,7 @@ function Raiz(): React.JSX.Element {
 const router = createHashRouter([
   {
     element: <Raiz />,
+    errorElement: <ErroTela />,
     children: [
       { path: '/', element: <ConsultaPublica /> },
       { path: '/entrar', element: <Entrar /> },
@@ -52,6 +56,7 @@ const router = createHashRouter([
             <Layout />
           </Protegida>
         ),
+        errorElement: <ErroTela />,
         children: [
           { index: true, element: <IrParaInicio /> },
           { path: 'consulta', element: <ConsultaPublica embutida /> },
@@ -83,8 +88,16 @@ const router = createHashRouter([
           {
             path: 'fila/:id?',
             element: (
-              <Protegida papeis={['repasse', 'gestor']}>
+              <Protegida papeis={['documentos', 'repasse', 'gestor']}>
                 <Fila />
+              </Protegida>
+            )
+          },
+          {
+            path: 'documentos',
+            element: (
+              <Protegida papeis={['documentos', 'repasse']}>
+                <Documentos />
               </Protegida>
             )
           },
@@ -99,7 +112,7 @@ const router = createHashRouter([
           {
             path: 'lojistas',
             element: (
-              <Protegida papeis={['repasse']}>
+              <Protegida papeis={['documentos', 'repasse']}>
                 <Lojistas />
               </Protegida>
             )
@@ -123,7 +136,7 @@ const router = createHashRouter([
           {
             path: 'planilha',
             element: (
-              <Protegida papeis={['repasse', 'gestor', 'vendedor']}>
+              <Protegida papeis={['documentos', 'repasse', 'gestor', 'vendedor']}>
                 <Planilha />
               </Protegida>
             )
@@ -137,9 +150,17 @@ const router = createHashRouter([
             )
           },
           {
+            path: 'whatsapp/:id?',
+            element: (
+              <Protegida papeis={['repasse', 'gestor']}>
+                <Conversas />
+              </Protegida>
+            )
+          },
+          {
             path: 'painel',
             element: (
-              <Protegida papeis={['repasse', 'gestor', 'vendedor']}>
+              <Protegida papeis={['documentos', 'repasse', 'gestor', 'vendedor']}>
                 <Painel />
               </Protegida>
             )

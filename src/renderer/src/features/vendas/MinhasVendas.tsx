@@ -12,6 +12,7 @@ import { Placa } from '@renderer/components/Placa'
 import { COR_TRILHO, ROTULO_STATUS, Status } from '@renderer/components/Status'
 import { botao } from '@renderer/components/ui/button'
 import { snapshot } from '@renderer/features/fila/api'
+import { SeloPrazo } from '@renderer/features/fila/Prazo'
 import { useAgora } from '@renderer/features/fila/tempo'
 import { mensagemErro } from '@renderer/lib/erros'
 import { cn } from '@renderer/lib/utils'
@@ -92,8 +93,11 @@ export function MinhasVendas(): React.JSX.Element {
             <span aria-hidden className={cn('absolute inset-y-0 left-0 w-[3px]', COR_TRILHO[d.status])} />
             <span className="numeros font-medium">{CODIGO_DEMANDA(d.codigo)}</span>
             <Placa placa={d.placa} />
-            <span className="truncate">
-              {snapshot(d).marca} {snapshot(d).modelo}
+            <span className="flex min-w-0 items-baseline gap-2">
+              <span className="truncate">
+                {snapshot(d).marca} {snapshot(d).modelo}
+              </span>
+              <SeloPrazo dataLiberacao={d.data_liberacao} status={d.status} agora={agora} />
             </span>
             <span className="truncate text-grafite">{d.lojista?.razao_social}</span>
             <span className="numeros text-right">{formatarBRL(d.valor_venda)}</span>

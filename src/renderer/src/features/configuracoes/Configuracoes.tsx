@@ -8,9 +8,15 @@ import { Button } from '@renderer/components/ui/button'
 import { Campo, Input } from '@renderer/components/ui/campo'
 import { mensagemErro } from '@renderer/lib/erros'
 import { supabase } from '@renderer/lib/supabase'
+import {
+  ContatosProcesso,
+  EmpresasAcordo,
+  ModelosDocumento,
+  PastasDocumentos
+} from '@renderer/features/documentos/AjustesDocumentos'
 import { CHAVES } from '@renderer/features/estoque/useEstoqueRepasse'
 
-const ROTULO_PAPEL = { vendedor: 'Vendedor', repasse: 'Repasse', gestor: 'Gestor' } as const
+const ROTULO_PAPEL = { vendedor: 'Vendedor', repasse: 'Repasse', documentos: 'Documentos', gestor: 'Gestor' } as const
 
 function Secao({ titulo, children }: { titulo: string; children: ReactNode }): React.JSX.Element {
   return (
@@ -71,7 +77,9 @@ function TrocarSenha(): React.JSX.Element {
         <Button variante="secundario" onClick={() => setAberto(true)}>
           Trocar senha
         </Button>
-        {trocar.isSuccess && <span className="text-[13px] text-status-faturada">Senha trocada.</span>}
+        {trocar.isSuccess && (
+          <span className="text-[13px] text-status-faturada">Senha trocada.</span>
+        )}
       </div>
     )
   }
@@ -84,14 +92,37 @@ function TrocarSenha(): React.JSX.Element {
       }}
     >
       <Campo rotulo="Nova senha" erro={curta ? 'Use pelo menos 8 caracteres.' : undefined}>
-        {(p) => <Input {...p} type="password" autoComplete="new-password" autoFocus value={senha} onChange={(e) => setSenha(e.target.value)} />}
+        {(p) => (
+          <Input
+            {...p}
+            type="password"
+            autoComplete="new-password"
+            autoFocus
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+          />
+        )}
       </Campo>
-      <Campo rotulo="Repita a nova senha" erro={diferente ? 'As senhas não são iguais.' : undefined}>
-        {(p) => <Input {...p} type="password" autoComplete="new-password" value={confirmacao} onChange={(e) => setConfirmacao(e.target.value)} />}
+      <Campo
+        rotulo="Repita a nova senha"
+        erro={diferente ? 'As senhas não são iguais.' : undefined}
+      >
+        {(p) => (
+          <Input
+            {...p}
+            type="password"
+            autoComplete="new-password"
+            value={confirmacao}
+            onChange={(e) => setConfirmacao(e.target.value)}
+          />
+        )}
       </Campo>
       {trocar.isError && <p className="text-[13px] text-erro">{mensagemErro(trocar.error)}</p>}
       <div className="flex gap-2">
-        <Button type="submit" disabled={senha.length < 8 || senha !== confirmacao || trocar.isPending}>
+        <Button
+          type="submit"
+          disabled={senha.length < 8 || senha !== confirmacao || trocar.isPending}
+        >
           {trocar.isPending ? 'Salvando…' : 'Salvar nova senha'}
         </Button>
         <Button variante="fantasma" onClick={() => setAberto(false)}>
@@ -122,12 +153,21 @@ function PastaBravos({ pasta }: { pasta: string | null }): React.JSX.Element {
         <code className="min-w-0 flex-1 truncate rounded-sm border border-linha bg-papel px-3 py-2 text-[13px]">
           {pasta ?? 'Nenhuma pasta escolhida'}
         </code>
-        <Button variante="secundario" onClick={() => escolher.mutate()} disabled={escolher.isPending}>
+        <Button
+          variante="secundario"
+          onClick={() => escolher.mutate()}
+          disabled={escolher.isPending}
+        >
           Escolher pasta
         </Button>
       </div>
       {mensagem && (
-        <p role="status" className={mensagem.tom === 'erro' ? 'text-[13px] text-erro' : 'text-[13px] text-status-faturada'}>
+        <p
+          role="status"
+          className={
+            mensagem.tom === 'erro' ? 'text-[13px] text-erro' : 'text-[13px] text-status-faturada'
+          }
+        >
           {mensagem.texto}
         </p>
       )}
@@ -161,7 +201,9 @@ function SobreVersao({ versao }: { versao: string | undefined }): React.JSX.Elem
         <Button
           variante="secundario"
           onClick={() => procurar.mutate()}
-          disabled={procurar.isPending || estado?.tipo === 'desenvolvimento' || estado?.tipo === 'baixando'}
+          disabled={
+            procurar.isPending || estado?.tipo === 'desenvolvimento' || estado?.tipo === 'baixando'
+          }
         >
           Procurar atualização
         </Button>
@@ -226,6 +268,23 @@ export function Configuracoes(): React.JSX.Element {
             onChange={(v) => salvar.mutate({ aplicarEstoqueAutomatico: v })}
           />
         </Secao>
+      )}
+
+      {perfil?.papel === 'repasse' && (
+        <>
+          <Secao titulo="Pastas dos documentos">
+            <PastasDocumentos />
+          </Secao>
+          <Secao titulo="Empresas do acordo">
+            <EmpresasAcordo />
+          </Secao>
+          <Secao titulo="Contatos do processo">
+            <ContatosProcesso />
+          </Secao>
+          <Secao titulo="Modelos de documento">
+            <ModelosDocumento />
+          </Secao>
+        </>
       )}
 
       <Secao titulo="Sobre">

@@ -15,7 +15,10 @@ describe('novidades', () => {
   })
 
   it('pega só o que veio depois da versão anterior', () => {
-    expect(novidadesDesde('1.0.2', '1.1.0', lista).map((n) => n.versao)).toEqual(['1.1.0', '1.0.10'])
+    expect(novidadesDesde('1.0.2', '1.1.0', lista).map((n) => n.versao)).toEqual([
+      '1.1.0',
+      '1.0.10'
+    ])
     expect(novidadesDesde('1.1.0', '1.1.0', lista)).toEqual([])
     expect(novidadesDesde('1.0.2', '1.0.10', lista).map((n) => n.versao)).toEqual(['1.0.10'])
   })

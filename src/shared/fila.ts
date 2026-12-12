@@ -51,3 +51,24 @@ export function filtrarDemandas<T extends Buscavel>(lista: T[], termo: string): 
       (texto.length >= 3 && !!d.lojista?.razao_social.toLowerCase().includes(texto))
   )
 }
+
+export type TomPrazo = 'aguardando' | 'hoje' | 'liberado'
+
+/**
+ * Prazo de liberação do veículo (data_liberacao = emissão da proposta + 6 dias úteis).
+ * Datas 'yyyy-MM-dd' comparadas no dia local.
+ */
+export function prazoLiberacao(
+  dataLiberacao: string | null,
+  agora: Date
+): { rotulo: string; tom: TomPrazo } | null {
+  if (!dataLiberacao) return null
+  const [a, m, d] = dataLiberacao.split('-').map(Number)
+  const alvo = Date.UTC(a, m - 1, d)
+  const hoje = Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate())
+  const dias = Math.round((alvo - hoje) / 86_400_000)
+  if (dias > 1) return { rotulo: `libera em ${dias} dias`, tom: 'aguardando' }
+  if (dias === 1) return { rotulo: 'libera amanhã', tom: 'aguardando' }
+  if (dias === 0) return { rotulo: 'libera hoje', tom: 'hoje' }
+  return { rotulo: 'liberado', tom: 'liberado' }
+}

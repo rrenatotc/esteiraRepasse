@@ -2,15 +2,21 @@ import { app, BrowserWindow } from 'electron'
 import log from 'electron-log/main'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { criarBandeja } from './bandeja'
+import { encerrar as encerrarDocumentos } from './documentos'
 import { encerrar as encerrarEstoque } from './estoque'
 import { gravarCache as gravarCacheFipe } from './fipe'
 import { registrarIpc } from './ipc'
 import { criarJanela, marcarSaindo, mostrarJanela } from './janela'
 import { iniciarAtualizador } from './updater'
+import { reconectarAoAcordar } from './whatsappServidor'
 
 log.initialize()
 log.transports.file.maxSize = 5 * 1024 * 1024 // electron-log rotaciona em main.old.log
 log.errorHandler.startCatching()
+
+// Em desenvolvimento usa outra pasta de dados: abre junto com a Esteira
+// instalada sem disputar a trava de instância única nem a sessão dela.
+if (!app.isPackaged) app.setPath('userData', `${app.getPath('userData')}-dev`)
 
 if (!app.requestSingleInstanceLock()) {
   app.quit()
@@ -25,6 +31,7 @@ if (!app.requestSingleInstanceLock()) {
     const janela = criarJanela()
     criarBandeja()
     iniciarAtualizador()
+    reconectarAoAcordar()
 
     // Iniciado com o Windows: fica só na bandeja.
     if (process.argv.includes('--oculto')) janela.once('ready-to-show', () => janela.hide())
@@ -39,6 +46,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on('before-quit', () => {
     marcarSaindo()
     void encerrarEstoque()
+    void encerrarDocumentos()
     gravarCacheFipe()
   })
 
