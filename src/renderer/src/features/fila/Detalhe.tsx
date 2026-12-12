@@ -460,6 +460,21 @@ export function Detalhe({
           />
         )}
 
+        {s === 'faturada' && demanda.etapa_documento === 'finalizado' && (
+          <div className="mt-3">
+            <Mensagem tom="info">✓ Documento pronto: pode avisar o lojista.</Mensagem>
+          </div>
+        )}
+        {demanda.observacao_documento && (
+          <div className="mt-3">
+            <Mensagem tom="alerta">
+              Observação do processo
+              {demanda.observacao_em &&
+                ` (${format(parseISO(demanda.observacao_em), "dd/MM 'às' HH:mm")})`}
+              : {demanda.observacao_documento}
+            </Mensagem>
+          </div>
+        )}
         {demanda.observacao && (
           <div className="mt-3">
             <p className="text-[13px] text-grafite">Observação do vendedor</p>

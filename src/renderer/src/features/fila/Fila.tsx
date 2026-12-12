@@ -56,9 +56,22 @@ function Linha({ d, selecionada, agora, onClick }: { d: DemandaFila; selecionada
           {v.marca} {v.modelo}
         </span>
         <SeloPrazo dataLiberacao={d.data_liberacao} status={d.status} agora={agora} />
-        {d.status === 'faturada' && d.etapa_documento && (
-          <span className="text-[12px] whitespace-nowrap text-grafite" title={rotuloEtapa(d.etapa_documento, d.documento_veiculo)}>
-            com {comQuem(d.etapa_documento, d.documento_veiculo).toLowerCase()}
+        {d.status === 'faturada' && d.etapa_documento === 'finalizado' ? (
+          // A Roberta deu OK: documento pronto, hora de avisar o lojista.
+          <span className="text-[12px] font-medium whitespace-nowrap text-status-faturada" title="Documento pronto">
+            ✓ pronto · avisar o lojista
+          </span>
+        ) : (
+          d.status === 'faturada' &&
+          d.etapa_documento && (
+            <span className="text-[12px] whitespace-nowrap text-grafite" title={rotuloEtapa(d.etapa_documento, d.documento_veiculo)}>
+              com {comQuem(d.etapa_documento, d.documento_veiculo).toLowerCase()}
+            </span>
+          )
+        )}
+        {d.observacao_documento && (
+          <span className="truncate text-[12px] text-[#8a6500]" title={d.observacao_documento}>
+            ⚠ {d.observacao_documento}
           </span>
         )}
       </span>

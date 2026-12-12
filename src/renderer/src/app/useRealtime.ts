@@ -47,10 +47,30 @@ export function useRealtime(perfil: PerfilComLoja | null): void {
     // Último status conhecido de cada demanda: o realtime com RLS não manda o
     // registro antigo, então é assim que se sabe se o status mudou.
     const conhecidos = new Map<string, StatusDemanda>()
+    // Etapa e observação dos documentos: para avisar quando a Roberta dá OK ou anota algo.
+    const etapas = new Map<string, string | null>()
+    const observacoes = new Map<string, string | null>()
     void supabase
       .from('demandas')
-      .select('id, status')
-      .then(({ data }) => data?.forEach((d) => conhecidos.set(d.id, d.status)))
+      .select('id, status, etapa_documento, observacao_documento')
+      .then(({ data }) =>
+        data?.forEach((d) => {
+          conhecidos.set(d.id, d.status)
+          etapas.set(d.id, d.etapa_documento)
+          observacoes.set(d.id, d.observacao_documento)
+        })
+      )
+
+    /** Quem levou a demanda para a etapa atual (último registro do histórico). */
+    const autorDaEtapa = async (demanda: string): Promise<string | null> => {
+      const { data } = await supabase
+        .from('demanda_etapas')
+        .select('autor_id')
+        .eq('demanda_id', demanda)
+        .order('created_at', { ascending: false })
+        .limit(1)
+      return data?.[0]?.autor_id ?? null
+    }
 
     const atualizarListas = (): void => {
       void queryClient.invalidateQueries({ queryKey: ['fila'] })
@@ -66,6 +86,10 @@ export function useRealtime(perfil: PerfilComLoja | null): void {
         const antes = conhecidos.get(d.id)
         conhecidos.set(d.id, d.status)
         const codigo = CODIGO_DEMANDA(d.codigo)
+        const etapaAntes = etapas.get(d.id)
+        const obsAntes = observacoes.get(d.id)
+        etapas.set(d.id, d.etapa_documento)
+        observacoes.set(d.id, d.observacao_documento)
 
         if (papel === 'repasse') {
           if (evento.eventType === 'INSERT' && d.vendedor_id !== id) {
@@ -78,6 +102,36 @@ export function useRealtime(perfil: PerfilComLoja | null): void {
             void window.esteira.app.notificar({
               titulo: `Venda corrigida ${codigo}`,
               corpo: `O vendedor reenviou a placa ${d.placa}.`,
+              rota: `/fila/${d.id}`
+            })
+          }
+          // OK dos documentos (Finalizados): hora de avisar o lojista.
+          if (
+            evento.eventType === 'UPDATE' &&
+            etapas.has(d.id) &&
+            etapaAntes !== 'finalizado' &&
+            d.etapa_documento === 'finalizado'
+          ) {
+            void autorDaEtapa(d.id).then((autor) => {
+              if (autor === id) return
+              void window.esteira.app.notificar({
+                titulo: `Documento pronto: ${d.placa}`,
+                corpo: `${codigo}: pode avisar o lojista.`,
+                rota: `/fila/${d.id}`
+              })
+            })
+          }
+          // Observação nova dos documentos (travou na vistoria, faltou algo...).
+          if (
+            evento.eventType === 'UPDATE' &&
+            observacoes.has(d.id) &&
+            d.observacao_documento &&
+            d.observacao_documento !== obsAntes &&
+            d.observacao_autor !== id
+          ) {
+            void window.esteira.app.notificar({
+              titulo: `Observação no processo ${d.placa}`,
+              corpo: `${codigo}: ${d.observacao_documento}`.slice(0, 380),
               rota: `/fila/${d.id}`
             })
           }

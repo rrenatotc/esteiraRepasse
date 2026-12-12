@@ -15,6 +15,8 @@ export const NOVIDADES: Novidade[] = [
       'PDF na pasta da rede: se a placa bate com uma venda, vai sempre para a pasta do carro, mesmo com comprador diferente ou carro já entregue.',
       'Nota de verdade entra no lugar da NF "." de quem faturou à mão, e preenche chassi e renavam para o requerimento e o acordo.',
       'O PC da Roberta também processa a pasta e vê o Revisar. O Revisar tenta tudo de novo a cada 5 minutos e mostra o motivo atual.',
+      'Quando a Roberta dá OK (Finalizados), o repasse recebe o aviso "Documento pronto: pode avisar o lojista", e a Fila mostra "✓ pronto".',
+      'Observação da Roberta (travou na vistoria, faltou algo...) avisa o repasse na hora e aparece na Fila, no detalhe da venda e no Consultar placa.',
       'Faturar à mão exige o número da nota (não aceita mais só ".").',
       'Busca em Documentos acha a placa com traço, espaço ou no formato Mercosul.'
     ]
