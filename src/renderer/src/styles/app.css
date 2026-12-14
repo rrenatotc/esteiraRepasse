@@ -81,6 +81,8 @@
   body,
   #root {
     height: 100%;
+    /* Quem rola é o conteúdo de cada tela; a janela nunca. */
+    overflow: hidden;
   }
 
   body {
