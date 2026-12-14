@@ -3,7 +3,9 @@ import type { Tabela } from '@shared/tipos'
 
 /** Descrição do veículo para o casamento com a FIPE: o texto original do Bravos, se houver. */
 export function veiculoParaFipe(
-  v: Pick<Tabela<'veiculos'>, 'marca' | 'modelo' | 'ano_modelo'> & { dados_bravos?: Tabela<'veiculos'>['dados_bravos'] },
+  v: Pick<Tabela<'veiculos'>, 'marca' | 'modelo' | 'ano_modelo'> & {
+    dados_bravos?: Tabela<'veiculos'>['dados_bravos']
+  },
   referencia?: number
 ): VeiculoFipe {
   const bravos = v.dados_bravos as Record<string, unknown> | null | undefined

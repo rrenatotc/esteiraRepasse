@@ -115,7 +115,7 @@ describe('vendedor', () => {
   })
 
   it('lê lojas, veículos, lojistas e o histórico de importações', async () => {
-    expect(await contar({ uid: vendedorA }, 'lojas')).toBe(11)
+    expect(await contar({ uid: vendedorA }, 'lojas')).toBe(12)
     expect(await contar({ uid: vendedorA }, 'veiculos')).toBeGreaterThan(0)
     expect(await contar({ uid: vendedorA }, 'lojistas')).toBe(1)
     expect(await contar({ uid: vendedorA }, 'importacoes_estoque')).toBe(1)

@@ -9,11 +9,11 @@ function Faixa({ grande }: { grande: boolean }): React.JSX.Element {
     <div
       aria-hidden
       className={cn(
-        'flex items-center justify-center bg-azul-placa text-white font-semibold tracking-[0.18em]',
-        grande ? 'h-6 text-[11px]' : 'h-[7px] text-[0px]'
+        'flex items-center justify-center bg-vw-acao font-semibold tracking-[0.2em] text-white',
+        grande ? 'h-6 text-[11px]' : 'h-[9px] text-[6px] leading-none'
       )}
     >
-      {grande && 'BRASIL'}
+      BRASIL
     </div>
   )
 }
@@ -23,12 +23,12 @@ export function Placa({ placa, className }: { placa: string; className?: string 
   return (
     <span
       className={cn(
-        'inline-flex w-[88px] flex-col overflow-hidden rounded-[4px] border border-tinta bg-white align-middle',
+        'inline-flex w-[88px] flex-col overflow-hidden rounded-md border border-vw/25 bg-white align-middle shadow-[0_1px_0_rgba(0,30,80,0.04)]',
         className
       )}
     >
       <Faixa grande={false} />
-      <span className="tipo-placa text-center text-[15px] leading-[20px] text-tinta">{placa}</span>
+      <span className="tipo-placa text-center text-[15px] leading-[20px] text-vw">{placa}</span>
     </span>
   )
 }
@@ -44,8 +44,8 @@ export const PlacaInput = forwardRef<
   return (
     <div
       className={cn(
-        'flex w-[340px] flex-col overflow-hidden rounded-placa border-[1.5px] border-tinta bg-white',
-        'focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-azul-placa',
+        'flex w-[340px] flex-col overflow-hidden rounded-2xl border-[1.5px] border-vw/30 bg-white shadow-[0_8px_24px_-12px_rgba(0,30,80,0.25)] transition-[border-color,box-shadow]',
+        'hover:border-vw/50 focus-within:border-vw-acao focus-within:ring-4 focus-within:ring-vw-acao/15',
         className
       )}
     >
@@ -58,7 +58,7 @@ export const PlacaInput = forwardRef<
         autoComplete="off"
         spellCheck={false}
         placeholder="ABC1D23"
-        className="tipo-placa h-[76px] w-full bg-transparent text-center text-[52px] leading-none text-tinta placeholder:text-linha focus:outline-none"
+        className="tipo-placa h-[76px] w-full bg-transparent text-center text-[52px] leading-none text-vw placeholder:text-linha focus:outline-none"
         {...props}
       />
     </div>

@@ -11,5 +11,6 @@ insert into public.lojas (codigo, nome) values
   ('4.1', 'Premiere NH'),
   ('4.2', 'Premiere Canoas'),
   ('5.1', 'Eiffel'),
-  ('6.1', 'Unidos')
+  ('6.1', 'Unidos'),
+  ('7.1', 'HUWU')
 on conflict (codigo) do nothing;

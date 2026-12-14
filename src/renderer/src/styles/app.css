@@ -1,38 +1,77 @@
 @import '@fontsource-variable/archivo/wdth.css';
 @import 'tailwindcss';
 
-/* Tokens da seção 8. Status sempre com rótulo em texto; a cor é reforço. */
+/*
+ * Identidade Volkswagen (a mesma da Linkagem): azul profundo, branco, muito
+ * respiro, cantos arredondados, botões em pílula. Status sempre com rótulo em
+ * texto; a cor é reforço.
+ *
+ * Os nomes antigos (tinta, azul-placa, papel, grafite…) continuam valendo e
+ * apontam para a paleta nova; os nomes novos (vw, vw-acao, nevoa, suave…) são
+ * os mesmos da Linkagem. Prefira os novos em código novo.
+ */
 @theme {
-  --font-sans: 'Archivo Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'Segoe UI Variable Text', 'Segoe UI Variable', 'Segoe UI', Inter, system-ui, sans-serif;
+  --font-display: 'Segoe UI Variable Display', 'Segoe UI Variable', 'Segoe UI', Inter, system-ui, sans-serif;
+  --font-placa: 'Archivo Variable', 'Segoe UI', system-ui, sans-serif;
 
-  --color-tinta: #14213d;
-  --color-azul-placa: #003399;
-  --color-azul-placa-hover: #002a80;
-  --color-papel: #f6f7f9;
+  /* Paleta VW */
+  --color-vw: #001e50;
+  --color-vw-acao: #0040c5;
+  --color-vw-acao-hover: #00369f;
+  --color-vw-claro: #00b0f0;
+  --color-nevoa: #f3f5f8;
+  --color-suave: #5d6b82;
+  --color-ok: #1b7f45;
+  --color-ok-fundo: #ecf7f0;
+  --color-atencao: #a35b00;
+  --color-atencao-fundo: #fff6e8;
+
+  /* Nomes antigos → paleta VW */
+  --color-tinta: #001e50;
+  --color-azul-placa: #0040c5;
+  --color-azul-placa-hover: #00369f;
+  --color-papel: #f3f5f8;
   --color-superficie: #ffffff;
-  --color-superficie-selecionada: #eef2fa;
-  --color-linha: #d9dee5;
-  --color-grafite: #5b6472;
+  --color-superficie-selecionada: #e9effb;
+  --color-linha: #dfe4ea;
+  --color-grafite: #5d6b82;
   --color-alerta-parado: #b4461b;
-  --color-erro: #b42318;
-  --color-erro-fundo: #fef3f2;
+  --color-erro: #c4281c;
+  --color-erro-fundo: #fdf0ef;
 
-  --color-status-nova: #003399;
+  --color-status-nova: #0040c5;
   --color-status-em-proposta: #8a5a00;
   --color-status-proposta-emitida: #0f6e74;
-  --color-status-faturada: #1f7a3a;
-  --color-status-concluida: #5b6472;
+  --color-status-faturada: #1b7f45;
+  --color-status-concluida: #5d6b82;
   --color-status-pendente: #b4461b;
   --color-status-cancelada: #8b93a1;
 
-  --radius-sm: 4px;
+  /* rounded-sm era 4px; no visual novo os cantos são macios em todo lugar. */
+  --radius-sm: 10px;
   --radius-placa: 6px;
 
-  --animate-surgir: surgir 160ms ease-out;
+  --animate-surgir: surgir 220ms ease-out both;
+  --animate-entrar-direita: entrar-direita 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-entrar-esquerda: entrar-esquerda 280ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
   @keyframes surgir {
     from {
       opacity: 0;
-      transform: translateY(4px);
+      transform: translateY(6px);
+    }
+  }
+  @keyframes entrar-direita {
+    from {
+      opacity: 0;
+      transform: translateX(28px);
+    }
+  }
+  @keyframes entrar-esquerda {
+    from {
+      opacity: 0;
+      transform: translateX(-28px);
     }
   }
 }
@@ -50,13 +89,20 @@
     line-height: 20px;
   }
 
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
   :focus-visible {
-    outline: 2px solid var(--color-azul-placa);
+    outline: 2px solid var(--color-vw-claro);
     outline-offset: 2px;
   }
 
   ::selection {
-    background: var(--color-superficie-selecionada);
+    background: #cce9fb;
   }
 }
 
@@ -66,6 +112,7 @@
 
 /* Tipografia da placa: Archivo no corte mais condensado. */
 @utility tipo-placa {
+  font-family: var(--font-placa);
   font-stretch: 62%;
   font-weight: 600;
   text-transform: uppercase;
@@ -73,12 +120,77 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Cartão padrão das telas: branco, borda leve, canto macio. */
+@utility cartao {
+  background: var(--color-superficie);
+  border: 1px solid var(--color-linha);
+  border-radius: 16px;
+}
+
+/* Abertura: logo surge, anel azul percorre o emblema, tudo some. ~1,8 s. */
+.splash {
+  animation: splash-sair 300ms ease-in 1500ms both;
+}
+.splash-logo {
+  animation: splash-logo 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.splash-anel {
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  animation: splash-anel 900ms cubic-bezier(0.6, 0, 0.2, 1) 300ms both;
+}
+.app-entrar {
+  animation: app-entrar 360ms ease-out both;
+}
+@keyframes splash-logo {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+@keyframes splash-anel {
+  0% {
+    stroke-dashoffset: 240;
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.85;
+  }
+}
+@keyframes splash-sair {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes app-entrar {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.girando {
+  animation: girar 900ms linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .girando {
+    animation: none;
   }
 }

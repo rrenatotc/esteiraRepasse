@@ -305,15 +305,15 @@ export function GerarDocumento({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-stretch justify-center bg-tinta/40 p-6"
+      className="animate-surgir fixed inset-0 z-40 flex items-stretch justify-center bg-vw/45 p-6 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label={titulo}
     >
-      <div className="flex w-full max-w-[1180px] flex-col border border-linha bg-superficie shadow-lg">
-        <header className="flex items-center justify-between gap-3 border-b border-linha px-5 py-3">
+      <div className="flex w-full max-w-[1180px] flex-col overflow-hidden rounded-3xl bg-white shadow-[0_30px_80px_-20px_rgba(0,30,80,0.55)]">
+        <header className="flex items-center justify-between gap-3 border-b border-linha px-6 py-4">
           <div>
-            <h2 className="text-[17px] font-semibold">{titulo}</h2>
+            <h2 className="font-display text-[20px] font-semibold tracking-tight text-vw">{titulo}</h2>
             <p className="text-[13px] text-grafite">
               Confira os dados, corrija o que estiver errado e gere o Word na pasta do carro. Depois
               ele ainda abre no Word para ajustes.
@@ -325,7 +325,7 @@ export function GerarDocumento({
         </header>
 
         <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-          <div className="min-h-0 overflow-auto border-r border-linha px-5 py-4">
+          <div className="min-h-0 overflow-auto border-r border-linha px-6 py-5">
             {modelos.isError && <Mensagem tom="erro">{mensagemErro(modelos.error)}</Mensagem>}
             {semEmpresa && (
               <div className="mb-3">
@@ -367,23 +367,23 @@ export function GerarDocumento({
             </div>
           </div>
 
-          <div className="flex min-h-0 flex-col bg-papel px-5 py-4">
+          <div className="flex min-h-0 flex-col bg-nevoa px-6 py-5">
             <div className="mb-2 flex items-center justify-between gap-3">
-              <span className="text-[13px] font-medium">Texto final</span>
+              <span className="text-[13px] font-semibold text-vw">Texto final</span>
               {chave === 'requerimento' ? (
                 <span className="text-[12px] text-grafite">
                   Sai no modelo original do repasse; ajustes finos no Word.
                 </span>
               ) : texto === null ? (
                 <button
-                  className="text-[13px] text-azul-placa hover:underline"
+                  className="text-[13px] font-semibold text-vw-acao hover:underline"
                   onClick={() => setTexto(preenchido)}
                 >
                   Editar o texto à mão
                 </button>
               ) : (
                 <button
-                  className="text-[13px] text-azul-placa hover:underline"
+                  className="text-[13px] font-semibold text-vw-acao hover:underline"
                   onClick={() => setTexto(null)}
                 >
                   Voltar aos campos (descarta a edição)
@@ -394,13 +394,13 @@ export function GerarDocumento({
               {modelo?.titulo}
             </p>
             {texto === null ? (
-              <div className="min-h-0 flex-1 overflow-auto border border-linha bg-superficie px-6 py-5 font-serif text-[15px] leading-relaxed whitespace-pre-wrap">
+              <div className="min-h-0 flex-1 overflow-auto rounded-2xl border border-linha bg-white px-6 py-5 font-serif text-[15px] leading-relaxed whitespace-pre-wrap">
                 {preenchido}
               </div>
             ) : (
               <textarea
                 aria-label="Texto final do documento"
-                className="min-h-0 flex-1 resize-none border border-linha bg-superficie px-6 py-5 font-serif text-[15px] leading-relaxed focus-visible:border-azul-placa focus-visible:outline-none"
+                className="min-h-0 flex-1 resize-none rounded-2xl border border-linha bg-white px-6 py-5 font-serif text-[15px] leading-relaxed focus-visible:border-vw-acao focus-visible:ring-4 focus-visible:ring-vw-acao/15 focus-visible:outline-none"
                 value={texto}
                 onChange={(e) => setTexto(e.target.value)}
               />
@@ -408,7 +408,7 @@ export function GerarDocumento({
           </div>
         </div>
 
-        <footer className="flex items-center justify-between gap-3 border-t border-linha px-5 py-3">
+        <footer className="flex items-center justify-between gap-3 border-t border-linha px-6 py-4">
           <div className="min-w-0 flex-1">
             {gerar.isError && <Mensagem tom="erro">{mensagemErro(gerar.error)}</Mensagem>}
             {!gerar.isError && faltando.length > 0 && (

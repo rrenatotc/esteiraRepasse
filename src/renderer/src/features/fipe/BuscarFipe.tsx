@@ -35,7 +35,8 @@ export function BuscarFipe({
     mutationFn: (c: CandidatoFipe) => window.esteira.fipe.comparar(buscar.data!.referencia, c),
     onSuccess: (r, c) => {
       if (r.atual) {
-        if (veiculo.anoModelo) void window.esteira.fipe.lembrar(veiculo.descricao, veiculo.anoModelo, c)
+        if (veiculo.anoModelo)
+          void window.esteira.fipe.lembrar(veiculo.descricao, veiculo.anoModelo, c)
         setPreco({ atual: r.atual, anterior: r.anterior })
         onValor(r.atual.valor)
       }
@@ -70,7 +71,9 @@ export function BuscarFipe({
             if (c) escolher.mutate(c)
           }}
         >
-          <option value="">{buscar.data.ok ? 'Não é essa versão? Escolha outra…' : 'Escolha a versão'}</option>
+          <option value="">
+            {buscar.data.ok ? 'Não é essa versão? Escolha outra…' : 'Escolha a versão'}
+          </option>
           {candidatos.map((c) => (
             <option key={`${c.modelo}|${c.ano}`} value={`${c.modelo}|${c.ano}`}>
               {c.nome}
@@ -81,12 +84,14 @@ export function BuscarFipe({
       {escolher.isError && <Mensagem tom="erro">{mensagemErro(escolher.error)}</Mensagem>}
       {preco && (
         <p className="numeros text-[13px] text-grafite">
-          <span className="text-tinta">{preco.atual.modelo}</span> · {nomeMesFipe(preco.atual.mes)}: {reaisFipe(preco.atual.valor)}
+          <span className="text-tinta">{preco.atual.modelo}</span> · {nomeMesFipe(preco.atual.mes)}:{' '}
+          {reaisFipe(preco.atual.valor)}
           {preco.anterior && (
             <>
               {' '}
               · {nomeMesFipe(preco.anterior.mes)}: {reaisFipe(preco.anterior.valor)}
-              {variacao !== null && ` (${variacao > 0 ? '+' : ''}${variacao.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%)`}
+              {variacao !== null &&
+                ` (${variacao > 0 ? '+' : ''}${variacao.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}%)`}
             </>
           )}
         </p>

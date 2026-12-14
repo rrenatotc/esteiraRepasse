@@ -3,11 +3,9 @@ import { useState, type ReactNode } from 'react'
 import type { Config } from '@shared/ipc'
 import { useEstadoAtualizacao } from '@renderer/app/Atualizacao'
 import { useAuth } from '@renderer/app/auth'
+import { FormTrocarSenha } from '@renderer/features/auth/TrocarSenha'
 import { Pagina } from '@renderer/components/Pagina'
 import { Button } from '@renderer/components/ui/button'
-import { Campo, Input } from '@renderer/components/ui/campo'
-import { mensagemErro } from '@renderer/lib/erros'
-import { supabase } from '@renderer/lib/supabase'
 import {
   ContatosProcesso,
   EmpresasAcordo,
@@ -16,13 +14,27 @@ import {
 } from '@renderer/features/documentos/AjustesDocumentos'
 import { CHAVES } from '@renderer/features/estoque/useEstoqueRepasse'
 
-const ROTULO_PAPEL = { vendedor: 'Vendedor', repasse: 'Repasse', documentos: 'Documentos', gestor: 'Gestor' } as const
+const ROTULO_PAPEL = {
+  vendedor: 'Vendedor',
+  repasse: 'Repasse',
+  documentos: 'Documentos',
+  gestor: 'Gestor'
+} as const
 
-function Secao({ titulo, children }: { titulo: string; children: ReactNode }): React.JSX.Element {
+function Secao({
+  titulo,
+  descricao,
+  children
+}: {
+  titulo: string
+  descricao?: string
+  children: ReactNode
+}): React.JSX.Element {
   return (
-    <section className="border-t border-linha py-5">
-      <h2 className="mb-3 text-[15px] font-semibold">{titulo}</h2>
-      {children}
+    <section className="cartao mb-5 p-6">
+      <h2 className="text-[16px] font-semibold text-vw">{titulo}</h2>
+      {descricao && <p className="mt-0.5 text-[13px] text-suave">{descricao}</p>}
+      <div className="mt-4">{children}</div>
     </section>
   )
 }
@@ -39,97 +51,18 @@ function Alternar({
   onChange: (v: boolean) => void
 }): React.JSX.Element {
   return (
-    <label className="flex items-start gap-3 py-2">
+    <label className="flex items-start gap-3 rounded-xl px-1 py-2.5 transition-colors hover:bg-nevoa">
       <input
         type="checkbox"
         checked={marcado}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 size-4 accent-azul-placa"
+        className="mt-0.5 size-4 accent-vw-acao"
       />
       <span>
-        <span className="block">{rotulo}</span>
-        <span className="block text-[13px] text-grafite">{descricao}</span>
+        <span className="block font-medium">{rotulo}</span>
+        <span className="block text-[13px] text-suave">{descricao}</span>
       </span>
     </label>
-  )
-}
-
-function TrocarSenha(): React.JSX.Element {
-  const [aberto, setAberto] = useState(false)
-  const [senha, setSenha] = useState('')
-  const [confirmacao, setConfirmacao] = useState('')
-  const trocar = useMutation({
-    mutationFn: async () => {
-      const { error } = await supabase.auth.updateUser({ password: senha })
-      if (error) throw error
-    },
-    onSuccess: () => {
-      setSenha('')
-      setConfirmacao('')
-      setAberto(false)
-    }
-  })
-  const curta = senha.length > 0 && senha.length < 8
-  const diferente = confirmacao.length > 0 && confirmacao !== senha
-  if (!aberto) {
-    return (
-      <div className="mt-4 flex items-center gap-3">
-        <Button variante="secundario" onClick={() => setAberto(true)}>
-          Trocar senha
-        </Button>
-        {trocar.isSuccess && (
-          <span className="text-[13px] text-status-faturada">Senha trocada.</span>
-        )}
-      </div>
-    )
-  }
-  return (
-    <form
-      className="mt-4 grid max-w-md gap-3"
-      onSubmit={(e) => {
-        e.preventDefault()
-        if (senha.length >= 8 && senha === confirmacao) trocar.mutate()
-      }}
-    >
-      <Campo rotulo="Nova senha" erro={curta ? 'Use pelo menos 8 caracteres.' : undefined}>
-        {(p) => (
-          <Input
-            {...p}
-            type="password"
-            autoComplete="new-password"
-            autoFocus
-            value={senha}
-            onChange={(e) => setSenha(e.target.value)}
-          />
-        )}
-      </Campo>
-      <Campo
-        rotulo="Repita a nova senha"
-        erro={diferente ? 'As senhas não são iguais.' : undefined}
-      >
-        {(p) => (
-          <Input
-            {...p}
-            type="password"
-            autoComplete="new-password"
-            value={confirmacao}
-            onChange={(e) => setConfirmacao(e.target.value)}
-          />
-        )}
-      </Campo>
-      {trocar.isError && <p className="text-[13px] text-erro">{mensagemErro(trocar.error)}</p>}
-      <div className="flex gap-2">
-        <Button
-          type="submit"
-          disabled={senha.length < 8 || senha !== confirmacao || trocar.isPending}
-        >
-          {trocar.isPending ? 'Salvando…' : 'Salvar nova senha'}
-        </Button>
-        <Button variante="fantasma" onClick={() => setAberto(false)}>
-          Cancelar
-        </Button>
-      </div>
-    </form>
   )
 }
 
@@ -148,9 +81,9 @@ function PastaBravos({ pasta }: { pasta: string | null }): React.JSX.Element {
   })
   return (
     <div className="mb-3 flex flex-col gap-2">
-      <span className="text-[13px] font-medium">Pasta de relatórios do Bravos</span>
+      <span className="text-[13px] font-semibold">Pasta de relatórios do Bravos</span>
       <div className="flex items-center gap-3">
-        <code className="min-w-0 flex-1 truncate rounded-sm border border-linha bg-papel px-3 py-2 text-[13px]">
+        <code className="min-w-0 flex-1 truncate rounded-xl border border-linha bg-nevoa px-3.5 py-2.5 text-[13px]">
           {pasta ?? 'Nenhuma pasta escolhida'}
         </code>
         <Button
@@ -164,9 +97,7 @@ function PastaBravos({ pasta }: { pasta: string | null }): React.JSX.Element {
       {mensagem && (
         <p
           role="status"
-          className={
-            mensagem.tom === 'erro' ? 'text-[13px] text-erro' : 'text-[13px] text-status-faturada'
-          }
+          className={mensagem.tom === 'erro' ? 'text-[13px] text-erro' : 'text-[13px] text-ok'}
         >
           {mensagem.texto}
         </p>
@@ -195,7 +126,7 @@ function SobreVersao({ versao }: { versao: string | undefined }): React.JSX.Elem
     <div className="flex flex-col gap-3">
       <p>
         <span className="numeros">Versão {versao ?? '—'}</span>
-        <span className="block text-[13px] text-grafite">{texto}</span>
+        <span className="block text-[13px] text-suave">{texto}</span>
       </p>
       <div>
         <Button
@@ -223,22 +154,54 @@ export function Configuracoes(): React.JSX.Element {
   })
 
   return (
-    <Pagina titulo="Ajustes" estreita>
+    <Pagina
+      titulo="Ajustes"
+      descricao="Sua conta, este computador e o funcionamento da esteira."
+      estreita
+    >
       <Secao titulo="Conta">
-        <dl className="grid grid-cols-[140px_1fr] gap-y-2">
-          <dt className="text-grafite">Nome</dt>
-          <dd>{perfil?.nome}</dd>
-          <dt className="text-grafite">E-mail</dt>
-          <dd>{sessao?.user.email}</dd>
-          <dt className="text-grafite">Papel</dt>
-          <dd>{perfil ? ROTULO_PAPEL[perfil.papel] : '—'}</dd>
-          <dt className="text-grafite">Loja</dt>
-          <dd>{perfil?.loja ? `${perfil.loja.codigo} ${perfil.loja.nome}` : '—'}</dd>
+        <div className="flex items-center gap-4">
+          <span
+            aria-hidden
+            className="grid size-12 shrink-0 place-items-center rounded-full bg-vw text-[15px] font-semibold text-white"
+          >
+            {(perfil?.nome ?? '?')
+              .trim()
+              .split(/\s+/)
+              .filter((_, i, a) => i === 0 || i === a.length - 1)
+              .map((p) => p[0])
+              .join('')
+              .toUpperCase()}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[16px] font-semibold text-vw">{perfil?.nome}</p>
+            <p className="truncate text-[13px] text-suave">{sessao?.user.email}</p>
+          </div>
+          <Button variante="secundario" onClick={() => void sair()}>
+            Sair da conta
+          </Button>
+        </div>
+        <dl className="mt-5 grid grid-cols-2 gap-3">
+          <div className="rounded-xl bg-nevoa px-4 py-3">
+            <dt className="text-[11px] font-semibold tracking-wide text-suave uppercase">Papel</dt>
+            <dd className="mt-0.5 font-medium">{perfil ? ROTULO_PAPEL[perfil.papel] : '—'}</dd>
+          </div>
+          <div className="rounded-xl bg-nevoa px-4 py-3">
+            <dt className="text-[11px] font-semibold tracking-wide text-suave uppercase">Loja</dt>
+            <dd className="mt-0.5 font-medium">
+              {perfil?.loja ? `${perfil.loja.codigo} ${perfil.loja.nome}` : '—'}
+            </dd>
+          </div>
         </dl>
-        <TrocarSenha />
-        <Button variante="fantasma" className="mt-2 -ml-4" onClick={() => void sair()}>
-          Sair da conta
-        </Button>
+      </Secao>
+
+      <Secao
+        titulo="Sua senha"
+        descricao="Use pelo menos 8 caracteres. Vale para o próximo login neste e em outros computadores."
+      >
+        <div className="max-w-md">
+          <FormTrocarSenha />
+        </div>
       </Secao>
 
       {config.data && (

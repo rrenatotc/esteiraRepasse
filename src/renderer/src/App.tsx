@@ -1,10 +1,11 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { useEffect } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { createHashRouter, Outlet, RouterProvider, useNavigate } from 'react-router-dom'
 import { AvisoAtualizacao, Novidades } from './app/Atualizacao'
 import { AuthProvider } from './app/auth'
 import { ErroTela } from './app/ErroTela'
 import { Layout } from './app/Layout'
+import { Splash } from './app/Splash'
 import { IrParaInicio, Protegida } from './app/Protegida'
 import { Entrar } from './features/auth/Entrar'
 import { Configuracoes } from './features/configuracoes/Configuracoes'
@@ -18,6 +19,8 @@ import { Planilha } from './features/planilha/Planilha'
 import { Fipe } from './features/fipe/Fipe'
 import { Conversas } from './features/whatsapp/Conversas'
 import { Lojistas } from './features/lojistas/Lojistas'
+import { Linkagem } from './features/linkagem/Linkagem'
+import { MesaAvaliacaoProtegida } from './features/linkagem/MesaAvaliacao'
 import { Usuarios } from './features/usuarios/Usuarios'
 import { CorrigirVenda } from './features/vendas/CorrigirVenda'
 import { MinhasVendas } from './features/vendas/MinhasVendas'
@@ -61,6 +64,9 @@ const router = createHashRouter([
           { index: true, element: <IrParaInicio /> },
           { path: 'consulta', element: <ConsultaPublica embutida /> },
           { path: 'configuracoes', element: <Configuracoes /> },
+          // Linkagem: todos pedem; a mesa de avaliação (eh_aprovador_linkagem) aprova.
+          { path: 'linkagem', element: <Linkagem /> },
+          { path: 'mesa', element: <MesaAvaliacaoProtegida /> },
           {
             path: 'vendas/nova',
             element: (
@@ -172,11 +178,15 @@ const router = createHashRouter([
 ])
 
 export default function App(): React.JSX.Element {
+  // A abertura roda uma vez por abertura do app; o app já carrega por baixo.
+  const [abertura, setAbertura] = useState(true)
+  const fimAbertura = useCallback(() => setAbertura(false), [])
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
         <RouterProvider router={router} />
       </AuthProvider>
+      {abertura && <Splash aoTerminar={fimAbertura} />}
     </QueryClientProvider>
   )
 }

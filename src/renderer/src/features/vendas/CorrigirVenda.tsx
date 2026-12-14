@@ -9,12 +9,12 @@ import { centavosDeDecimal, decimalDeCentavos, formatarCentavos } from '@shared/
 import { CODIGO_DEMANDA } from '@shared/tipos'
 import { Pagina } from '@renderer/components/Pagina'
 import { Placa } from '@renderer/components/Placa'
-import { Button, botao } from '@renderer/components/ui/button'
+import { Button, Girando, botao } from '@renderer/components/ui/button'
 import { snapshot } from '@renderer/features/fila/api'
 import { useOnline } from '@renderer/hooks/useOnline'
 import { mensagemErro } from '@renderer/lib/erros'
 import { buscarMinhaVenda, corrigirVenda, listarLojas } from './api'
-import { Mensagem, Rodape } from './componentes'
+import { CartaoPasso, Etapas, Mensagem, Rodape, TituloPasso } from './componentes'
 import { PassoLojista, type DadosLojista } from './PassoLojista'
 import { PassoValor, type DadosValor } from './PassoValor'
 
@@ -22,7 +22,14 @@ export function CorrigirVenda(): React.JSX.Element {
   const { id } = useParams()
   const venda = useQuery({ queryKey: ['vendas', 'uma', id], queryFn: () => buscarMinhaVenda(id!), enabled: !!id })
 
-  if (venda.isPending) return <Pagina titulo="Corrigir venda" estreita>Carregando…</Pagina>
+  if (venda.isPending)
+    return (
+      <Pagina titulo="Corrigir venda" estreita>
+        <p className="flex items-center gap-2 text-suave">
+          <Girando /> Carregando…
+        </p>
+      </Pagina>
+    )
   if (venda.isError || !venda.data) {
     return (
       <Pagina titulo="Corrigir venda" estreita>
@@ -37,7 +44,7 @@ export function CorrigirVenda(): React.JSX.Element {
         <Mensagem tom="info">
           {CODIGO_DEMANDA(d.codigo)} já está com o repasse e não pode mais ser alterada por aqui. Fale com o repasse se precisar mudar algo.
         </Mensagem>
-        <Link to="/app/vendas" className={`${botao({ variante: 'secundario' })} mt-4`}>
+        <Link to="/app/vendas" className={`${botao({ variante: 'secundario' })} mt-5`}>
           Voltar para minhas vendas
         </Link>
       </Pagina>
@@ -51,7 +58,12 @@ function Formulario({ venda }: { venda: NonNullable<Awaited<ReturnType<typeof bu
   const queryClient = useQueryClient()
   const online = useOnline()
   const lojas = useQuery({ queryKey: ['lojas', 'ativas'], queryFn: listarLojas, staleTime: Infinity })
-  const [passo, setPasso] = useState(0)
+  const [passo, setPassoAtual] = useState(0)
+  const [direcao, setDirecao] = useState<'direita' | 'esquerda'>('direita')
+  const setPasso = (novo: number): void => {
+    setDirecao(novo >= passo ? 'direita' : 'esquerda')
+    setPassoAtual(novo)
+  }
   const [lojista, setLojista] = useState<DadosLojista>({
     documento: venda.lojista?.documento ?? '',
     lojista: venda.lojista,
@@ -88,14 +100,16 @@ function Formulario({ venda }: { venda: NonNullable<Awaited<ReturnType<typeof bu
           <Mensagem tom="alerta">O repasse devolveu esta venda: {venda.motivo_ultimo}</Mensagem>
         </div>
       )}
-      <div className="mb-6 flex items-center gap-3 border border-linha bg-superficie px-4 py-3">
+      <div className="cartao mb-6 flex items-center gap-3 px-5 py-3.5">
         <Placa placa={venda.placa} />
-        <span>
+        <span className="font-semibold text-vw">
           {v.marca} {v.modelo}
         </span>
-        <span className="ml-auto text-[13px] text-grafite">Placa errada? Peça ao repasse para cancelar e registre de novo.</span>
+        <span className="ml-auto text-right text-[13px] text-suave">Placa errada? Peça ao repasse para cancelar e registre de novo.</span>
       </div>
 
+      <Etapas atual={passo} passos={['Lojista', 'Valor e loja', 'Revisão']} />
+      <CartaoPasso chave={passo} direcao={direcao}>
       {passo === 0 && (
         <PassoLojista
           inicial={lojista}
@@ -118,15 +132,15 @@ function Formulario({ venda }: { venda: NonNullable<Awaited<ReturnType<typeof bu
       )}
       {passo === 2 && (
         <div>
-          <h2 className="mb-4 text-[17px] font-semibold">Confira a correção</h2>
-          <dl className="grid grid-cols-[160px_1fr] gap-y-3 border border-linha bg-superficie px-5 py-4">
+          <TituloPasso titulo="Confira a correção" />
+          <dl className="grid grid-cols-[140px_1fr] gap-y-3.5 rounded-2xl border border-linha px-5 py-4 [&>dt]:text-xs [&>dt]:font-semibold [&>dt]:tracking-wider [&>dt]:text-suave [&>dt]:uppercase [&>dt]:self-center">
             <dt className="text-grafite">Lojista</dt>
             <dd>
               {lojista.lojista?.razao_social ?? lojista.novo?.razao_social}{' '}
               <span className="numeros text-grafite">{formatarDocumento(lojista.documento)}</span>
             </dd>
             <dt className="text-grafite">Valor de venda</dt>
-            <dd className="numeros font-semibold">{formatarCentavos(valor.centavos!)}</dd>
+            <dd className="numeros text-[20px] font-semibold text-vw">{formatarCentavos(valor.centavos!)}</dd>
             <dt className="text-grafite">Loja da proposta</dt>
             <dd>{loja ? `${loja.codigo} ${loja.nome}` : '—'}</dd>
             {valor.observacao && (
@@ -142,15 +156,17 @@ function Formulario({ venda }: { venda: NonNullable<Awaited<ReturnType<typeof bu
             </div>
           )}
           <Rodape>
-            <Button variante="secundario" onClick={() => setPasso(1)} disabled={salvar.isPending}>
+            <Button variante="fantasma" onClick={() => setPasso(1)} disabled={salvar.isPending}>
               Voltar
             </Button>
-            <Button onClick={() => salvar.mutate()} disabled={salvar.isPending || !online}>
+            <Button tamanho="lg" onClick={() => salvar.mutate()} disabled={salvar.isPending || !online}>
+              {salvar.isPending && <Girando />}
               {salvar.isPending ? 'Enviando…' : pendente ? 'Reenviar ao repasse' : 'Salvar alterações'}
             </Button>
           </Rodape>
         </div>
       )}
+      </CartaoPasso>
     </Pagina>
   )
 }

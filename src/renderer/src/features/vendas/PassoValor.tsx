@@ -8,7 +8,7 @@ import { CamposPlanilha } from '@renderer/features/planilha/campos'
 import { errosPlanilha, type DadosPlanilha } from '@renderer/features/planilha/dados'
 import type { VeiculoFipe } from '@shared/fipe'
 import { listarLojas } from './api'
-import { AreaTexto, Rodape, Selecao } from './componentes'
+import { AreaTexto, Rodape, Selecao, TituloPasso } from './componentes'
 
 export interface DadosValor {
   centavos: number | null
@@ -53,20 +53,19 @@ export function PassoValor({
 
   return (
     <form onSubmit={avancar} noValidate>
-      <h2 className="mb-1 text-[17px] font-semibold">Valor e loja da proposta</h2>
-      <p className="mb-6 text-grafite">A loja é onde o repasse vai fazer a proposta no Bravos.</p>
+      <TituloPasso titulo="Valor e loja da proposta">A loja é onde o repasse vai fazer a proposta no Bravos.</TituloPasso>
       <div className="grid max-w-[480px] gap-5">
         <Campo rotulo="Valor de venda" erro={erroValor}>
           {(p) => (
             <div className="relative">
-              <span aria-hidden className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-grafite">
+              <span aria-hidden className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 font-semibold text-suave">
                 R$
               </span>
               <Input
                 {...p}
                 autoFocus
                 inputMode="decimal"
-                className="numeros h-11 pl-10 text-[17px]"
+                className="numeros h-14 rounded-2xl pl-12 text-[24px] font-semibold text-vw"
                 placeholder="0,00"
                 value={valor}
                 onChange={(e) => setValor(e.target.value.replace(/[^\d.,]/g, ''))}
@@ -98,8 +97,8 @@ export function PassoValor({
       </div>
       {planilha && (
         <>
-          <h3 className="mt-8 mb-1 text-[15px] font-semibold">Planilha de vendas</h3>
-          <p className="mb-5 text-[13px] text-grafite">
+          <h3 className="mt-9 mb-1 border-t border-linha pt-7 text-[17px] font-semibold text-vw">Planilha de vendas</h3>
+          <p className="mb-5 text-[13px] text-suave">
             Vai direto para a planilha do mês. O que não souber agora dá para completar depois na aba Planilha.
           </p>
           <div className="max-w-[560px]">
@@ -114,10 +113,10 @@ export function PassoValor({
         </>
       )}
       <Rodape>
-        <Button variante="secundario" onClick={onVoltar}>
+        <Button variante="fantasma" onClick={onVoltar}>
           Voltar
         </Button>
-        <Button type="submit" disabled={!podeAvancar}>
+        <Button type="submit" tamanho="lg" disabled={!podeAvancar}>
           Revisar
         </Button>
       </Rodape>

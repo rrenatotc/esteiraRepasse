@@ -1,4 +1,5 @@
-import { WifiOff } from 'lucide-react'
+import { LogOut, WifiOff } from 'lucide-react'
+import { Emblema } from '@renderer/components/Emblema'
 import { NavLink, Outlet } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
@@ -14,7 +15,8 @@ import { useNaoLidasWhatsapp, useWhatsappAoVivo } from '@renderer/features/whats
 import { useOnline } from '@renderer/hooks/useOnline'
 import { cn } from '@renderer/lib/utils'
 import { useAuth } from './auth'
-import { NAVEGACAO } from './navegacao'
+import { itensNavegacao } from './navegacao'
+import { useLinkagemNaBarra } from '@renderer/features/linkagem/useLinkagem'
 import { useContadorNovas, useRealtime } from './useRealtime'
 
 export function AvisoSemRede(): React.JSX.Element | null {
@@ -23,7 +25,7 @@ export function AvisoSemRede(): React.JSX.Element | null {
   return (
     <div
       role="status"
-      className="flex items-center gap-2 border-b border-alerta-parado/30 bg-[#fdf3ee] px-4 py-2 text-[13px] text-alerta-parado"
+      className="flex items-center justify-center gap-2 bg-vw px-4 py-1.5 text-[12px] font-semibold text-white"
     >
       <WifiOff className="size-4" aria-hidden />
       Sem conexão com a internet. Nada será enviado até a rede voltar; o app reconecta sozinho.
@@ -31,10 +33,18 @@ export function AvisoSemRede(): React.JSX.Element | null {
   )
 }
 
-/** Moldura das telas logadas: navegação lateral estreita por papel + conteúdo. */
+const ROTULO_PAPEL = { vendedor: 'Vendedor', repasse: 'Repasse', documentos: 'Documentos', gestor: 'Gestor' } as const
+
+function iniciais(nome?: string | null): string {
+  const partes = (nome ?? '').trim().split(/\s+/).filter(Boolean)
+  return ((partes[0]?.[0] ?? '') + (partes.length > 1 ? partes[partes.length - 1][0] : '')).toUpperCase() || '?'
+}
+
+/** Moldura das telas logadas: barra lateral por papel + conteúdo. */
 export function Layout(): React.JSX.Element {
-  const { perfil } = useAuth()
-  const itens = perfil ? NAVEGACAO[perfil.papel] : []
+  const { perfil, sair } = useAuth()
+  const { ehAprovador, pendentes } = useLinkagemNaBarra()
+  const itens = perfil ? itensNavegacao(perfil.papel, ehAprovador) : []
   // Repasse e documentos (Roberta): os dois PCs observam a pasta e veem o Revisar.
   const repasse = perfil?.papel === 'repasse' || perfil?.papel === 'documentos'
   useEstoqueRepasse(repasse)
@@ -61,55 +71,74 @@ export function Layout(): React.JSX.Element {
 
   return (
     <div className="flex h-full">
-      <nav
-        aria-label="Principal"
-        className="flex w-[76px] shrink-0 flex-col items-stretch border-r border-linha bg-superficie py-3"
-      >
-        <div
-          aria-hidden
-          className="mx-auto mb-4 flex h-7 w-11 flex-col overflow-hidden rounded-[3px] border border-tinta"
-        >
-          <span className="h-[5px] bg-azul-placa" />
-          <span className="tipo-placa flex-1 text-center text-[11px] leading-[18px]">ER</span>
+      <nav aria-label="Principal" className="flex w-[232px] shrink-0 flex-col border-r border-linha bg-superficie">
+        <div className="flex items-center gap-2.5 px-5 pt-5 pb-6">
+          <Emblema tamanho={32} />
+          <div className="leading-tight">
+            <p className="font-display text-[15px] font-semibold text-vw">Esteira do Repasse</p>
+            <p className="text-[11px] text-suave">Carburgo</p>
+          </div>
         </div>
-        <ul className="flex flex-1 flex-col gap-0.5">
-          {itens.map(({ rota, rotulo, icone: Icone }) => (
-            <li key={rota}>
-              <NavLink
-                to={rota}
-                end={rota === '/app/vendas'}
-                className={({ isActive }) =>
-                  cn(
-                    'relative mx-1.5 flex flex-col items-center gap-1 rounded-sm px-1 py-2 text-[11px] leading-tight text-grafite hover:bg-papel hover:text-tinta',
-                    isActive &&
-                      'bg-superficie-selecionada text-azul-placa hover:bg-superficie-selecionada hover:text-azul-placa'
-                  )
-                }
-              >
-                <Icone className="size-5" strokeWidth={1.75} aria-hidden />
-                <span className="text-center">{rotulo}</span>
-                {rota === '/app/fila' && novas > 0 && (
-                  <span className="numeros absolute top-1 right-2 min-w-4 rounded-full bg-azul-placa px-1 text-center text-[10px] leading-4 font-semibold text-white">
-                    {novas > 99 ? '99+' : novas}
-                    <span className="sr-only"> demandas novas</span>
-                  </span>
-                )}
-                {rota === '/app/documentos' && paraRevisar > 0 && (
-                  <span className="numeros absolute top-1 right-2 min-w-4 rounded-full bg-alerta-parado px-1 text-center text-[10px] leading-4 font-semibold text-white">
-                    {paraRevisar > 99 ? '99+' : paraRevisar}
-                    <span className="sr-only"> documentos para revisar</span>
-                  </span>
-                )}
-                {rota === '/app/whatsapp' && naoLidas > 0 && (
-                  <span className="numeros absolute top-1 right-2 min-w-4 rounded-full bg-status-faturada px-1 text-center text-[10px] leading-4 font-semibold text-white">
-                    {naoLidas > 99 ? '99+' : naoLidas}
-                    <span className="sr-only"> mensagens não lidas</span>
-                  </span>
-                )}
-              </NavLink>
-            </li>
-          ))}
+        <ul className="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3">
+          {itens.map(({ rota, rotulo, icone: Icone }) => {
+            const contador =
+              rota === '/app/mesa' ? pendentes : rota === '/app/fila' ? novas : rota === '/app/documentos' ? paraRevisar : rota === '/app/whatsapp' ? naoLidas : 0
+            const corContador =
+              rota === '/app/documentos' ? 'bg-alerta-parado' : rota === '/app/whatsapp' ? 'bg-ok' : 'bg-vw-acao'
+            const descricao =
+              rota === '/app/mesa' ? 'linkagens para aprovar' : rota === '/app/fila' ? 'demandas novas' : rota === '/app/documentos' ? 'documentos para revisar' : 'mensagens não lidas'
+            return (
+              <li key={rota}>
+                <NavLink
+                  to={rota}
+                  end={rota === '/app/vendas'}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex h-10 items-center gap-3 rounded-xl px-3 text-[14px] font-medium text-suave transition-colors hover:bg-nevoa hover:text-vw',
+                      isActive && 'bg-vw text-white hover:bg-vw hover:text-white'
+                    )
+                  }
+                >
+                  <Icone className="size-[18px] shrink-0" strokeWidth={1.8} aria-hidden />
+                  <span className="flex-1 truncate">{rotulo}</span>
+                  {contador > 0 && (
+                    <span
+                      className={cn(
+                        'numeros min-w-5 rounded-full px-1.5 text-center text-[11px] leading-5 font-semibold text-white',
+                        corContador
+                      )}
+                    >
+                      {contador > 99 ? '99+' : contador}
+                      <span className="sr-only"> {descricao}</span>
+                    </span>
+                  )}
+                </NavLink>
+              </li>
+            )
+          })}
         </ul>
+        <div className="mx-3 mb-3 flex items-center gap-3 rounded-2xl bg-nevoa px-3 py-2.5">
+          <span
+            aria-hidden
+            className="grid size-8 shrink-0 place-items-center rounded-full bg-vw text-[12px] font-semibold text-white"
+          >
+            {iniciais(perfil?.nome)}
+          </span>
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="truncate text-[13px] font-semibold text-vw">{perfil?.nome}</p>
+            <p className="truncate text-[11px] text-suave">
+              {perfil?.loja ? `${perfil.loja.codigo} ${perfil.loja.nome}` : ROTULO_PAPEL[perfil?.papel ?? 'vendedor']}
+            </p>
+          </div>
+          <button
+            onClick={() => void sair()}
+            className="rounded-full p-1.5 text-suave hover:bg-white hover:text-vw"
+            title="Sair"
+            aria-label="Sair"
+          >
+            <LogOut className="size-4" aria-hidden />
+          </button>
+        </div>
       </nav>
       <div className="flex min-w-0 flex-1 flex-col">
         <AvisoSemRede />

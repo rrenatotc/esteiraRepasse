@@ -19,3 +19,4 @@ whatsapp-servidor/evolution-api/
 whatsapp-servidor/dados-n8n/
 *.tsbuildinfo
 supabase/scripts/*.csv
+previa-telas/

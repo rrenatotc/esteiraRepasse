@@ -2,9 +2,11 @@ import {
   BarChart3,
   Building2,
   Car,
+  ClipboardCheck,
   ClipboardList,
   Files,
   Gauge,
+  Link2,
   ListChecks,
   MessageCircle,
   PlusCircle,
@@ -82,4 +84,22 @@ export const INICIO: Record<PapelUsuario, string> = {
   repasse: '/app/fila',
   documentos: '/app/documentos',
   gestor: '/app/painel'
+}
+
+const LINKAGEM: ItemNav = { rota: '/app/linkagem', rotulo: 'Linkagem', icone: Link2 }
+export const MESA_AVALIACAO: ItemNav = {
+  rota: '/app/mesa',
+  rotulo: 'Mesa de avaliação',
+  icone: ClipboardCheck
+}
+
+/**
+ * Itens da barra lateral: os do papel + Linkagem (todos, antes da Planilha) e,
+ * para quem é da mesa de avaliação (eh_aprovador_linkagem), a Mesa em primeiro.
+ */
+export function itensNavegacao(papel: PapelUsuario, ehAprovador: boolean): ItemNav[] {
+  const itens = [...NAVEGACAO[papel]]
+  const antes = itens.indexOf(PLANILHA)
+  itens.splice(antes >= 0 ? antes : itens.length - 1, 0, LINKAGEM)
+  return ehAprovador ? [MESA_AVALIACAO, ...itens] : itens
 }

@@ -29,14 +29,18 @@ function LinhaLoja({ loja }: { loja: Loja }): React.JSX.Element {
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['lojas'] })
   })
   return (
-    <tr className="border-b border-linha last:border-0">
-      <td className="numeros h-12 px-4 font-medium">{loja.codigo}</td>
+    <tr className="border-b border-linha transition-colors last:border-0 hover:bg-nevoa/60">
+      <td className="numeros h-14 px-5">
+        <span className="inline-flex h-7 min-w-11 items-center justify-center rounded-full bg-vw px-2.5 text-[13px] font-semibold text-white">
+          {loja.codigo}
+        </span>
+      </td>
       <td className="px-4">
         <Input
           aria-label={`Nome da loja ${loja.codigo}`}
           value={nome}
           onChange={(e) => setNome(e.target.value)}
-          className="h-8"
+          className="h-9"
         />
         {salvar.isError && (
           <p className="mt-1 text-[12px] text-erro">{mensagemErro(salvar.error)}</p>
@@ -46,15 +50,17 @@ function LinhaLoja({ loja }: { loja: Loja }): React.JSX.Element {
         <label className="flex items-center gap-2 text-[13px]">
           <input
             type="checkbox"
-            className="size-4 accent-azul-placa"
+            className="size-4 accent-vw-acao"
             checked={loja.ativa}
             disabled={salvar.isPending || !online}
             onChange={(e) => salvar.mutate({ ativa: e.target.checked })}
           />
-          {loja.ativa ? 'Ativa' : 'Inativa'}
+          <span className={loja.ativa ? 'font-medium text-ok' : 'text-suave'}>
+            {loja.ativa ? 'Ativa' : 'Inativa'}
+          </span>
         </label>
       </td>
-      <td className="px-4 text-right">
+      <td className="px-5 text-right">
         <Button
           tamanho="sm"
           variante="secundario"
@@ -70,11 +76,19 @@ function LinhaLoja({ loja }: { loja: Loja }): React.JSX.Element {
 
 function LinhaSomenteLeitura({ loja }: { loja: Loja }): React.JSX.Element {
   return (
-    <tr className="h-11 border-b border-linha last:border-0">
-      <td className="numeros px-4 font-medium">{loja.codigo}</td>
-      <td className="px-4">{loja.nome}</td>
+    <tr className="h-13 border-b border-linha last:border-0">
+      <td className="numeros px-5">
+        <span className="inline-flex h-7 min-w-11 items-center justify-center rounded-full bg-vw px-2.5 text-[13px] font-semibold text-white">
+          {loja.codigo}
+        </span>
+      </td>
+      <td className="px-4 font-medium text-vw">{loja.nome}</td>
       <td className="px-4 text-[13px]">
-        {loja.ativa ? 'Ativa' : <span className="text-grafite">Inativa</span>}
+        {loja.ativa ? (
+          <span className="font-medium text-ok">Ativa</span>
+        ) : (
+          <span className="text-suave">Inativa</span>
+        )}
       </td>
       <td />
     </tr>
@@ -103,40 +117,42 @@ export function Lojas(): React.JSX.Element {
   const codigoValido = /^\d+\.\d+$/.test(nova.codigo.trim())
 
   return (
-    <Pagina titulo="Lojas" estreita>
-      <p className="mb-4 text-grafite">
-        O código é o mesmo do Bravos (empresa.revenda). Loja inativa some do seletor de loja da
-        proposta, mas continua nas vendas antigas.
-      </p>
-      <table className="w-full border border-linha bg-superficie">
-        <thead className="border-b border-linha">
-          <tr className="text-left text-[12px] font-medium text-grafite">
-            <th className="h-9 w-24 px-4">Código</th>
-            <th className="px-4">Nome</th>
-            <th className="w-28 px-4">Situação</th>
-            <th className="w-24 px-4" />
-          </tr>
-        </thead>
-        <tbody>
-          {lojas.data?.map((l) =>
-            editavel ? (
-              <LinhaLoja key={`${l.id}-${l.nome}`} loja={l} />
-            ) : (
-              <LinhaSomenteLeitura key={l.id} loja={l} />
-            )
-          )}
-        </tbody>
-      </table>
+    <Pagina
+      titulo="Lojas"
+      descricao="O código é o mesmo do Bravos (empresa.revenda). Loja inativa some do seletor de loja da proposta, mas continua nas vendas antigas."
+      estreita
+    >
+      <div className="cartao overflow-hidden">
+        <table className="w-full">
+          <thead className="border-b border-linha bg-nevoa">
+            <tr className="text-left text-[11px] font-semibold tracking-wide text-suave uppercase">
+              <th className="h-10 w-24 px-5">Código</th>
+              <th className="px-4">Nome</th>
+              <th className="w-28 px-4">Situação</th>
+              <th className="w-24 px-4" />
+            </tr>
+          </thead>
+          <tbody>
+            {lojas.data?.map((l) =>
+              editavel ? (
+                <LinhaLoja key={`${l.id}-${l.nome}`} loja={l} />
+              ) : (
+                <LinhaSomenteLeitura key={l.id} loja={l} />
+              )
+            )}
+          </tbody>
+        </table>
+      </div>
 
       {editavel && (
         <form
-          className="mt-6 flex items-end gap-3"
+          className="cartao mt-5 flex items-end gap-3 p-5"
           onSubmit={(e) => {
             e.preventDefault()
             if (codigoValido && nova.nome.trim()) criar.mutate()
           }}
         >
-          <label className="flex w-28 flex-col gap-1.5 text-[13px] font-medium">
+          <label className="flex w-28 flex-col gap-1.5 text-[13px] font-semibold">
             Código
             <Input
               className="numeros"
@@ -145,7 +161,7 @@ export function Lojas(): React.JSX.Element {
               onChange={(e) => setNova({ ...nova, codigo: e.target.value })}
             />
           </label>
-          <label className="flex flex-1 flex-col gap-1.5 text-[13px] font-medium">
+          <label className="flex flex-1 flex-col gap-1.5 text-[13px] font-semibold">
             Nome
             <Input value={nova.nome} onChange={(e) => setNova({ ...nova, nome: e.target.value })} />
           </label>

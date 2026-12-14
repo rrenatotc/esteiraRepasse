@@ -50,21 +50,21 @@ export function LoteDespachante({
 
   return (
     <div
-      className="fixed inset-0 z-40 flex items-center justify-center bg-tinta/40 p-6"
+      className="animate-surgir fixed inset-0 z-40 flex items-center justify-center bg-vw/45 p-6 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-label="Lote para o despachante"
     >
-      <div className="flex max-h-full w-full max-w-[640px] flex-col border border-linha bg-superficie shadow-lg">
-        <header className="border-b border-linha px-5 py-3">
-          <h2 className="text-[17px] font-semibold">Procurações para o despachante</h2>
+      <div className="flex max-h-full w-full max-w-[640px] flex-col overflow-hidden rounded-3xl bg-white shadow-[0_30px_80px_-20px_rgba(0,30,80,0.55)]">
+        <header className="border-b border-linha px-6 py-4">
+          <h2 className="font-display text-[20px] font-semibold tracking-tight text-vw">Procurações para o despachante</h2>
           <p className="text-[13px] text-grafite">
             {despachante?.whatsapp
               ? `Vai para ${despachante.nome || 'o despachante'} · ${formatarWhatsapp(despachante.whatsapp)}: uma mensagem com a lista e um arquivo por carro.`
               : 'Cadastre o WhatsApp do despachante em Ajustes para enviar. Dá para só marcar como enviado.'}
           </p>
         </header>
-        <ul className="min-h-0 flex-1 divide-y divide-linha overflow-auto px-5">
+        <ul className="min-h-0 flex-1 divide-y divide-linha overflow-auto px-6">
           {prontos.length === 0 && (
             <li className="py-6 text-center text-grafite">
               Nenhum requerimento entregue esperando procuração.
@@ -74,14 +74,14 @@ export function LoteDespachante({
             const a = arquivos[i]
             return (
               <li key={p.id}>
-                <label className="flex items-center gap-3 py-2 text-[13px]">
+                <label className="flex items-center gap-3 py-2.5 text-[13px] text-vw">
                   <input
                     type="checkbox"
-                    className="size-4 accent-azul-placa"
+                    className="size-4 accent-vw-acao"
                     checked={marcados.has(p.id)}
                     onChange={() => alternar(p.id)}
                   />
-                  <span className="tipo-placa w-20">{p.placa}</span>
+                  <span className="tipo-placa w-20 text-vw">{p.placa}</span>
                   <span className="min-w-0 flex-1 truncate">
                     {p.lojista?.nome_fantasia?.trim() || p.lojista?.razao_social}
                   </span>
@@ -97,7 +97,7 @@ export function LoteDespachante({
             )
           })}
         </ul>
-        <footer className="flex flex-col gap-2 border-t border-linha px-5 py-3">
+        <footer className="flex flex-col gap-2 border-t border-linha px-6 py-4">
           {enviar.isError && <Mensagem tom="erro">{mensagemErro(enviar.error)}</Mensagem>}
           {itens.some((x) => !x.arquivo) && !carregando && (
             <p className="text-[13px] text-alerta-parado">

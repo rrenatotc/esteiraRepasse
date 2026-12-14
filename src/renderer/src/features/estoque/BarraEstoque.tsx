@@ -19,8 +19,15 @@ export function textoAtualizacao(em: string, autor: string | null | undefined): 
 export function BarraEstoque(): React.JSX.Element {
   const navegar = useNavigate()
   const queryClient = useQueryClient()
-  const ultima = useQuery({ queryKey: CHAVES.ultima, queryFn: ultimaImportacao, refetchInterval: 5 * 60_000 })
-  const status = useQuery({ queryKey: CHAVES.status, queryFn: () => window.esteira.estoque.status() })
+  const ultima = useQuery({
+    queryKey: CHAVES.ultima,
+    queryFn: ultimaImportacao,
+    refetchInterval: 5 * 60_000
+  })
+  const status = useQuery({
+    queryKey: CHAVES.status,
+    queryFn: () => window.esteira.estoque.status()
+  })
   const ler = useMutation({
     mutationFn: () => window.esteira.estoque.lerMaisRecente(),
     onSuccess: (leitura) => {
@@ -29,11 +36,13 @@ export function BarraEstoque(): React.JSX.Element {
     }
   })
 
-  const atrasado = ultima.data ? differenceInHours(new Date(), parseISO(ultima.data.created_at)) > 24 : false
+  const atrasado = ultima.data
+    ? differenceInHours(new Date(), parseISO(ultima.data.created_at)) > 24
+    : false
   const semPasta = status.data && !status.data.pasta
 
   return (
-    <div className="flex h-11 shrink-0 items-center gap-4 border-b border-linha bg-superficie px-4 text-[13px]">
+    <div className="flex h-12 shrink-0 items-center gap-4 border-b border-linha bg-superficie px-6 text-[13px]">
       <Button tamanho="sm" onClick={() => ler.mutate()} disabled={ler.isPending || !!semPasta}>
         <RefreshCw className={cn('size-3.5', ler.isPending && 'animate-spin')} aria-hidden />
         {ler.isPending ? 'Lendo planilha…' : 'Atualizar estoque'}
@@ -48,24 +57,32 @@ export function BarraEstoque(): React.JSX.Element {
           Nenhuma exportação de estoque encontrada na pasta do Bravos.
         </span>
       ) : ultima.data ? (
-        <span className={cn('flex items-center gap-1.5', atrasado ? 'font-medium text-alerta-parado' : 'text-grafite')}>
+        <span
+          className={cn(
+            'flex items-center gap-1.5',
+            atrasado ? 'font-medium text-alerta-parado' : 'text-suave'
+          )}
+        >
           {atrasado && <AlertTriangle className="size-3.5" aria-hidden />}
           {textoAtualizacao(ultima.data.created_at, ultima.data.autor?.nome)}
           {atrasado && ' — há mais de 24 h'}
         </span>
       ) : (
-        <span className="text-grafite">Estoque ainda não foi atualizado.</span>
+        <span className="text-suave">Estoque ainda não foi atualizado.</span>
       )}
 
-      <span className="ml-auto flex items-center gap-1.5 text-grafite">
+      <span className="ml-auto flex items-center gap-1.5 text-suave">
         {semPasta ? (
-          <Link to="/app/configuracoes" className="flex items-center gap-1.5 text-azul-placa hover:underline">
+          <Link
+            to="/app/configuracoes"
+            className="flex items-center gap-1.5 font-medium text-vw-acao hover:underline"
+          >
             <FolderSearch className="size-3.5" aria-hidden />
             Escolher a pasta do Bravos
           </Link>
         ) : status.data?.observando ? (
           <>
-            <span aria-hidden className="size-2 rounded-full bg-status-faturada" />
+            <span aria-hidden className="size-2 rounded-full bg-ok ring-4 ring-ok/15" />
             Observando a pasta do Bravos
           </>
         ) : (

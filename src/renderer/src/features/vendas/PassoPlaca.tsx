@@ -4,11 +4,11 @@ import { ptBR } from 'date-fns/locale'
 import { useState, type FormEvent } from 'react'
 import { placaValida } from '@shared/placa'
 import { Placa, PlacaInput } from '@renderer/components/Placa'
-import { Button } from '@renderer/components/ui/button'
+import { Button, Girando } from '@renderer/components/ui/button'
 import { Campo, Input } from '@renderer/components/ui/campo'
 import { mensagemErro } from '@renderer/lib/erros'
 import { buscarPlaca, type Veiculo, type VeiculoManual } from './api'
-import { Confirmacao, Mensagem, Rodape } from './componentes'
+import { Confirmacao, Mensagem, Rodape, TituloPasso } from './componentes'
 
 export interface DadosPlaca {
   placa: string
@@ -65,12 +65,15 @@ export function PassoPlaca({ inicial, onAvancar }: { inicial: DadosPlaca; onAvan
 
   return (
     <form onSubmit={avancar} noValidate>
-      <h2 className="mb-1 text-[17px] font-semibold">Qual a placa do veículo?</h2>
-      <p className="mb-6 text-grafite">Padrão antigo ou Mercosul. O sistema procura no estoque do Bravos.</p>
+      <TituloPasso titulo="Qual a placa do veículo?">Padrão antigo ou Mercosul. O sistema procura no estoque do Bravos.</TituloPasso>
       <PlacaInput value={placa} onValueChange={setPlaca} aria-label="Placa do veículo" autoFocus />
 
       <div className="mt-6 flex flex-col gap-4">
-        {valida && busca.isPending && <p className="text-grafite">Procurando no estoque…</p>}
+        {valida && busca.isPending && (
+          <p className="flex items-center gap-2 text-suave">
+            <Girando /> Procurando no estoque…
+          </p>
+        )}
         {busca.isError && <Mensagem tom="erro">{mensagemErro(busca.error)}</Mensagem>}
 
         {r?.aberta && (
@@ -135,7 +138,7 @@ export function PassoPlaca({ inicial, onAvancar }: { inicial: DadosPlaca; onAvan
       </div>
 
       <Rodape>
-        <Button type="submit" disabled={!podeAvancar}>
+        <Button type="submit" tamanho="lg" disabled={!podeAvancar}>
           Continuar
         </Button>
       </Rodape>

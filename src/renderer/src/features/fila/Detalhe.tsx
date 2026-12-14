@@ -63,8 +63,8 @@ function Copiar({ valor, rotulo }: { valor: string; rotulo: string }): React.JSX
       title={copiado ? 'Copiado' : `Copiar ${rotulo}`}
       onClick={() => void navigator.clipboard.writeText(valor).then(() => setCopiado(true))}
       className={cn(
-        'flex size-7 shrink-0 items-center justify-center rounded-sm text-grafite hover:bg-papel hover:text-tinta',
-        copiado && 'text-status-faturada hover:text-status-faturada'
+        'flex size-7 shrink-0 items-center justify-center rounded-full text-suave transition-colors hover:bg-nevoa hover:text-vw-acao focus-visible:outline-2 focus-visible:outline-vw-acao',
+        copiado && 'bg-ok-fundo text-ok hover:bg-ok-fundo hover:text-ok'
       )}
     >
       {copiado ? (
@@ -86,9 +86,9 @@ function Dado({
   copiar?: string
 }): React.JSX.Element {
   return (
-    <div className="grid grid-cols-[110px_1fr_28px] items-center gap-2 py-1.5">
-      <dt className="text-[13px] text-grafite">{rotulo}</dt>
-      <dd className="min-w-0 truncate">{children}</dd>
+    <div className="grid grid-cols-[110px_1fr_28px] items-center gap-2 border-b border-linha/70 py-2 last:border-b-0">
+      <dt className="text-[12px] font-medium text-suave">{rotulo}</dt>
+      <dd className="min-w-0 truncate text-[14px] text-vw">{children}</dd>
       {copiar ? <Copiar valor={copiar} rotulo={rotulo.toLowerCase()} /> : <span />}
     </div>
   )
@@ -162,9 +162,9 @@ function FormularioAcao({
     <form
       onSubmit={enviar}
       onKeyDown={(e) => e.key === 'Escape' && onFechar()}
-      className="animate-surgir flex flex-col gap-3 border border-linha bg-papel p-3"
+      className="animate-surgir flex flex-col gap-3 rounded-2xl border border-vw-acao/20 bg-superficie-selecionada/60 p-4"
     >
-      <p className="font-medium">{config.titulo}</p>
+      <p className="font-semibold text-vw">{config.titulo}</p>
       {comNumero ? (
         <div className="grid grid-cols-[1fr_150px] gap-3">
           <Campo rotulo={`Número da ${config.campo}`}>
@@ -273,12 +273,12 @@ function AvisoWhatsapp({
   return (
     <section
       aria-label="Aviso pelo WhatsApp"
-      className="mt-4 flex flex-col gap-2 border border-linha bg-papel p-3"
+      className="mt-4 flex flex-col gap-2 rounded-2xl bg-nevoa p-4"
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[13px] font-medium">Aviso de prazo no WhatsApp</p>
+        <p className="text-[13px] font-semibold text-vw">Aviso de prazo no WhatsApp</p>
         {ultimo && (
-          <span className={cn('text-[13px]', COR_ENVIO[ultimo.status] ?? 'text-grafite')}>
+          <span className={cn('text-[12px] font-semibold', COR_ENVIO[ultimo.status] ?? 'text-grafite')}>
             {ROTULO_ENVIO[ultimo.status] ?? ultimo.status}
             {ultimo.enviada_em && ultimo.status !== 'pendente' && (
               <span className="numeros text-grafite">
@@ -362,15 +362,17 @@ export function Detalhe({
 
   return (
     <div className="flex h-full flex-col">
-      <header className="border-b border-linha px-5 py-4">
+      <header className="border-b border-linha px-5 pt-5 pb-4">
         <div className="flex items-center justify-between gap-3">
-          <span className="numeros font-semibold">{CODIGO_DEMANDA(demanda.codigo)}</span>
+          <span className="numeros font-display text-[20px] font-semibold tracking-tight text-vw">
+            {CODIGO_DEMANDA(demanda.codigo)}
+          </span>
           <Status key={s} status={s} className="animate-surgir" />
         </div>
         <p
           className={cn(
-            'mt-1 text-[13px]',
-            parado ? 'font-medium text-alerta-parado' : 'text-grafite'
+            'mt-1 flex items-center gap-1.5 text-[13px]',
+            parado ? 'font-medium text-alerta-parado' : 'text-suave'
           )}
         >
           {ROTULO_STATUS[s]} {tempoParado(demanda.status_desde, agora)}
@@ -379,14 +381,14 @@ export function Detalhe({
       </header>
 
       <div className="min-h-0 flex-1 overflow-auto px-5 py-4">
-        <div className="mb-3 flex items-center gap-3">
+        <div className="mb-4 flex items-center gap-3 rounded-2xl bg-nevoa p-3">
           <Placa
             placa={demanda.placa}
             className="w-[104px] [&>span:last-child]:text-[18px] [&>span:last-child]:leading-6"
           />
           <div className="min-w-0 flex-1">
-            <p className="truncate font-medium">{veiculo}</p>
-            <p className="truncate text-[13px] text-grafite">
+            <p className="truncate font-semibold text-vw">{veiculo}</p>
+            <p className="numeros truncate text-[13px] text-suave">
               {[anos, v.cor, v.km != null ? `${v.km.toLocaleString('pt-BR')} km` : null]
                 .filter(Boolean)
                 .join(' · ')}
@@ -402,7 +404,7 @@ export function Detalhe({
           </div>
         )}
 
-        <dl className="border-y border-linha py-1">
+        <dl className="rounded-2xl border border-linha px-4 py-1">
           <Dado rotulo="Razão social" copiar={demanda.lojista?.razao_social}>
             {demanda.lojista?.razao_social ?? '—'}
           </Dado>
@@ -415,7 +417,7 @@ export function Detalhe({
             </span>
           </Dado>
           <Dado rotulo="Valor" copiar={valor.replace(/^R\$\s/, '')}>
-            <span className="numeros font-semibold">{valor}</span>
+            <span className="numeros text-[16px] font-semibold text-vw">{valor}</span>
           </Dado>
           <Dado rotulo="Loja" copiar={demanda.loja?.codigo}>
             {loja}
@@ -477,8 +479,8 @@ export function Detalhe({
         )}
         {demanda.observacao && (
           <div className="mt-3">
-            <p className="text-[13px] text-grafite">Observação do vendedor</p>
-            <p className="whitespace-pre-wrap">{demanda.observacao}</p>
+            <p className="text-[12px] font-medium text-suave">Observação do vendedor</p>
+            <p className="mt-1 rounded-xl bg-nevoa px-3 py-2 whitespace-pre-wrap text-vw">{demanda.observacao}</p>
           </div>
         )}
         {s === 'pendente' && demanda.motivo_ultimo && (
@@ -495,7 +497,7 @@ export function Detalhe({
         )}
 
         {!somenteLeitura && !['concluida', 'cancelada'].includes(s) && (
-          <section aria-label="Ações" className="mt-4 flex flex-col gap-3">
+          <section aria-label="Ações" className="mt-5 flex flex-col gap-3 border-t border-linha pt-4">
             {acao ? (
               <FormularioAcao
                 key={acao}
@@ -544,10 +546,11 @@ export function Detalhe({
         )}
 
         <section aria-label="Histórico" className="mt-6">
-          <h3 className="mb-2 text-[13px] font-medium text-grafite">Histórico</h3>
-          <ol className="flex flex-col gap-2.5">
+          <h3 className="mb-3 text-[11px] font-semibold tracking-[0.08em] text-suave uppercase">Histórico</h3>
+          <ol className="relative ml-1.5 flex flex-col gap-3 border-l-2 border-linha pl-4">
             {eventos.data?.map((e) => (
-              <li key={e.id} className="text-[13px]">
+              <li key={e.id} className="relative text-[13px] text-vw">
+                <span aria-hidden className="absolute top-1.5 -left-[22px] size-2.5 rounded-full border-2 border-white bg-vw-acao" />
                 <div className="flex justify-between gap-3">
                   <span>
                     {e.de_status ? `${ROTULO_STATUS[e.de_status]} → ` : ''}
@@ -557,9 +560,9 @@ export function Detalhe({
                     {format(parseISO(e.created_at), "dd/MM 'às' HH:mm", { locale: ptBR })}
                   </span>
                 </div>
-                <span className="text-grafite">{e.autor?.nome ?? '—'}</span>
+                <span className="text-suave">{e.autor?.nome ?? '—'}</span>
                 {e.comentario && (
-                  <p className="mt-0.5 whitespace-pre-wrap text-tinta">“{e.comentario}”</p>
+                  <p className="mt-1 rounded-lg bg-nevoa px-2.5 py-1.5 whitespace-pre-wrap text-tinta">“{e.comentario}”</p>
                 )}
               </li>
             ))}

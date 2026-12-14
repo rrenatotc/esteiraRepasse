@@ -10,7 +10,7 @@ import { centavosDeDecimal, formatarCentavos } from '@shared/moeda'
 import { nomeAbaPlanilha } from '@shared/planilha'
 import { useAuth } from '@renderer/app/auth'
 import { Pagina } from '@renderer/components/Pagina'
-import { Button } from '@renderer/components/ui/button'
+import { Button, Girando } from '@renderer/components/ui/button'
 import { Campo, Input } from '@renderer/components/ui/campo'
 import { AreaTexto, Mensagem, Selecao } from '@renderer/features/vendas/componentes'
 import { mensagemErro } from '@renderer/lib/erros'
@@ -80,10 +80,10 @@ function Exportar({ mes, linhas }: { mes: string; linhas: LinhaVenda[] }): React
   })
   return (
     <span className="flex items-center gap-2 text-[13px]">
-      {acao.isSuccess && acao.data && <span className="text-status-faturada">Salvo.</span>}
+      {acao.isSuccess && acao.data && <span className="font-semibold text-ok">Salvo.</span>}
       {acao.isError && <span className="text-erro">{mensagemErro(acao.error)}</span>}
-      <Button tamanho="sm" onClick={() => acao.mutate()} disabled={acao.isPending}>
-        <Download className="size-3.5" aria-hidden />
+      <Button onClick={() => acao.mutate()} disabled={acao.isPending}>
+        {acao.isPending ? <Girando /> : <Download className="size-4" aria-hidden />}
         {acao.isPending ? 'Gerando…' : 'Exportar planilha'}
       </Button>
     </span>
@@ -109,13 +109,13 @@ function Janela({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-tinta/30 p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-vw/35 p-6 backdrop-blur-[2px]"
       role="dialog"
       aria-modal="true"
       aria-labelledby="titulo-janela"
     >
-      <div className="animate-surgir flex max-h-full w-full max-w-[640px] flex-col overflow-auto border border-linha bg-superficie p-6">
-        <h2 id="titulo-janela" className="mb-5 text-[17px] font-semibold">
+      <div className="animate-surgir flex max-h-full w-full max-w-[640px] flex-col overflow-auto rounded-3xl border border-linha bg-superficie p-8 shadow-[0_24px_64px_-24px_rgba(0,30,80,0.45)]">
+        <h2 id="titulo-janela" className="mb-6 text-[22px] font-semibold tracking-tight text-vw">
           {titulo}
         </h2>
         {children}
@@ -291,11 +291,12 @@ function EditarLinha({
           anunciantes={anunciantes.data}
         />
         {salvar.isError && <Mensagem tom="erro">{mensagemErro(salvar.error)}</Mensagem>}
-        <div className="flex justify-end gap-2 border-t border-linha pt-4">
-          <Button variante="secundario" onClick={onFechar} disabled={salvar.isPending}>
+        <div className="flex justify-end gap-2 border-t border-linha pt-5">
+          <Button variante="fantasma" onClick={onFechar} disabled={salvar.isPending}>
             Cancelar
           </Button>
           <Button type="submit" disabled={!valido || salvar.isPending}>
+            {salvar.isPending && <Girando />}
             {salvar.isPending ? 'Salvando…' : 'Salvar'}
           </Button>
         </div>
@@ -335,7 +336,7 @@ function ExcluirLinha({
         noValidate
         className="flex flex-col gap-5"
       >
-        <p className="text-grafite">
+        <p className="text-suave">
           A linha sai da planilha e a venda é <strong className="text-tinta">cancelada</strong> na
           esteira do repasse. Isso não pode ser desfeito por aqui.
         </p>
@@ -351,8 +352,8 @@ function ExcluirLinha({
           )}
         </Campo>
         {excluir.isError && <Mensagem tom="erro">{mensagemErro(excluir.error)}</Mensagem>}
-        <div className="flex justify-end gap-2 border-t border-linha pt-4">
-          <Button variante="secundario" onClick={onFechar} disabled={excluir.isPending}>
+        <div className="flex justify-end gap-2 border-t border-linha pt-5">
+          <Button variante="fantasma" onClick={onFechar} disabled={excluir.isPending}>
             Voltar
           </Button>
           <Button type="submit" variante="perigo" disabled={!motivo.trim() || excluir.isPending}>
@@ -361,6 +362,33 @@ function ExcluirLinha({
         </div>
       </form>
     </Janela>
+  )
+}
+
+/** Totais do mês em cartões, acima da planilha. */
+function Total({
+  rotulo,
+  valor,
+  detalhe,
+  destaque,
+  negativo,
+  carregando
+}: {
+  rotulo: string
+  valor: string
+  detalhe?: string
+  destaque?: boolean
+  negativo?: boolean
+  carregando?: boolean
+}): React.JSX.Element {
+  return (
+    <div className={cn('rounded-2xl border px-5 py-4', destaque ? 'border-vw bg-vw text-white' : 'border-linha bg-superficie')}>
+      <dt className={cn('text-[11px] font-semibold tracking-wider uppercase', destaque ? 'text-white/70' : 'text-suave')}>{rotulo}</dt>
+      <dd className={cn('numeros mt-1 flex items-baseline gap-2 text-[22px] font-semibold tracking-tight', !destaque && 'text-vw', negativo && 'text-erro')}>
+        {carregando ? <Girando className="h-5 w-5" /> : valor}
+        {detalhe && <span className={cn('text-[13px] font-semibold', negativo ? 'text-erro' : 'text-suave')}>{detalhe}</span>}
+      </dd>
+    </div>
   )
 }
 
@@ -387,13 +415,14 @@ export function Planilha(): React.JSX.Element {
   return (
     <Pagina
       titulo={`Vendas Repasse ${nomeAbaPlanilha(mes)}`}
+      descricao="As vendas do mês de todas as lojas, nas colunas da planilha do time."
       acoes={
         <div className="flex items-center gap-3">
-          <label className="flex items-center gap-2 text-[13px] text-grafite">
+          <label className="flex items-center gap-2 text-[13px] font-semibold text-suave">
             Mês
             <Input
               type="month"
-              className="h-8 w-[150px]"
+              className="h-10 w-[160px] rounded-full px-4"
               value={mes}
               onChange={(e) => e.target.value && setMes(e.target.value)}
             />
@@ -402,23 +431,31 @@ export function Planilha(): React.JSX.Element {
         </div>
       }
     >
-      {linhas.isError && <Mensagem tom="erro">{mensagemErro(linhas.error)}</Mensagem>}
-      <p className="mb-3 text-[13px] text-grafite">
-        {dados.length} {dados.length === 1 ? 'venda' : 'vendas'} · compra{' '}
-        {formatarCentavos(totalCompra)} · vendido {formatarCentavos(totalVendido)} · lucro{' '}
-        <span className={cn(totalLucro < 0 && 'text-erro')}>{formatarCentavos(totalLucro)}</span>
-        {totalVendido > 0 &&
-          ` (${((totalLucro / totalVendido) * 100).toFixed(2).replace('.', ',')}%)`}
-      </p>
-      <div className="overflow-auto border border-linha bg-superficie">
+      {linhas.isError && (
+        <div className="mb-4">
+          <Mensagem tom="erro">{mensagemErro(linhas.error)}</Mensagem>
+        </div>
+      )}
+      <dl className="mb-5 grid grid-cols-4 gap-4">
+        <Total rotulo={dados.length === 1 ? 'Venda' : 'Vendas'} valor={String(dados.length)} carregando={linhas.isLoading} />
+        <Total rotulo="Compra" valor={formatarCentavos(totalCompra)} />
+        <Total rotulo="Vendido" valor={formatarCentavos(totalVendido)} destaque />
+        <Total
+          rotulo="Lucro"
+          valor={formatarCentavos(totalLucro)}
+          negativo={totalLucro < 0}
+          detalhe={totalVendido > 0 ? `${((totalLucro / totalVendido) * 100).toFixed(2).replace('.', ',')}%` : undefined}
+        />
+      </dl>
+      <div className="cartao overflow-auto">
         <table className="w-max min-w-full border-collapse text-[12px]">
-          <thead className="sticky top-0 bg-papel">
+          <thead className="sticky top-0 z-[1] bg-vw text-white">
             <tr>
-              <th className="w-[64px] border-b border-linha" aria-label="Ações" />
+              <th className="w-[64px]" aria-label="Ações" />
               {COLUNAS.map((c) => (
                 <th
                   key={c}
-                  className="border-b border-l border-linha px-2 py-2 text-center font-semibold whitespace-nowrap"
+                  className="border-l border-white/15 px-2.5 py-2.5 text-center text-[11px] font-semibold tracking-wide whitespace-nowrap uppercase"
                 >
                   {c}
                 </th>
@@ -429,7 +466,7 @@ export function Planilha(): React.JSX.Element {
             {dados.map((l) => {
               const lucro = valor(l.valor_vendido) - valor(l.valor_compra)
               return (
-                <tr key={l.demanda_id} className="h-8 hover:bg-papel">
+                <tr key={l.demanda_id} className="h-9 transition-colors odd:bg-superficie even:bg-nevoa/50 hover:bg-superficie-selecionada">
                   <td className="border-b border-linha px-1 whitespace-nowrap">
                     {podeEditar(l) && (
                       <>
@@ -446,7 +483,7 @@ export function Planilha(): React.JSX.Element {
                         <Button
                           variante="fantasma"
                           tamanho="icone"
-                          className="size-7 text-erro"
+                          className="size-7 text-erro hover:bg-erro-fundo"
                           title="Excluir (venda caiu)"
                           aria-label={`Excluir ${l.placa}`}
                           onClick={() => setExcluindo(l)}
@@ -511,7 +548,7 @@ export function Planilha(): React.JSX.Element {
             })}
             {dados.length === 0 && !linhas.isLoading && (
               <tr>
-                <td colSpan={COLUNAS.length + 1} className="px-4 py-8 text-center text-grafite">
+                <td colSpan={COLUNAS.length + 1} className="px-4 py-12 text-center text-[13px] text-suave">
                   Nenhuma venda neste mês ainda. Cada venda registrada entra aqui automaticamente.
                 </td>
               </tr>

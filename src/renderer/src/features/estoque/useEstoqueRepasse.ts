@@ -4,7 +4,13 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import type { LeituraEstoque } from '@shared/estoque'
 import { mensagemErro } from '@renderer/lib/erros'
-import { leituraJaAplicada, leituraMaisAntiga, previaEstoque, sincronizarEstoque, ultimaImportacao } from './api'
+import {
+  leituraJaAplicada,
+  leituraMaisAntiga,
+  previaEstoque,
+  sincronizarEstoque,
+  ultimaImportacao
+} from './api'
 
 export const CHAVES = {
   leitura: ['estoque', 'leitura'] as const,
@@ -14,7 +20,9 @@ export const CHAVES = {
   status: ['estoque', 'status'] as const
 }
 
-async function aplicarAutomatico(leitura: LeituraEstoque): Promise<'aplicada' | 'revisar' | 'ignorar'> {
+async function aplicarAutomatico(
+  leitura: LeituraEstoque
+): Promise<'aplicada' | 'revisar' | 'ignorar'> {
   const ultima = await ultimaImportacao()
   if (leituraJaAplicada(leitura, ultima)) return 'ignorar'
   if (leituraMaisAntiga(leitura, ultima) || leitura.erros.length > 0) return 'revisar'
@@ -34,7 +42,9 @@ export function useEstoqueRepasse(ativo: boolean): void {
 
   useEffect(() => {
     if (!ativo) return
-    void window.esteira.estoque.observar(true).then((s) => queryClient.setQueryData(CHAVES.status, s))
+    void window.esteira.estoque
+      .observar(true)
+      .then((s) => queryClient.setQueryData(CHAVES.status, s))
 
     const desligar = window.esteira.estoque.onNovoArquivo(async (leitura) => {
       queryClient.setQueryData(CHAVES.leitura, leitura)
@@ -50,7 +60,11 @@ export function useEstoqueRepasse(ativo: boolean): void {
           })
         }
       } catch (erro) {
-        void window.esteira.app.notificar({ titulo: 'Falha ao atualizar o estoque', corpo: mensagemErro(erro), rota: '/estoque' })
+        void window.esteira.app.notificar({
+          titulo: 'Falha ao atualizar o estoque',
+          corpo: mensagemErro(erro),
+          rota: '/estoque'
+        })
       } finally {
         void queryClient.invalidateQueries({ queryKey: ['estoque'] })
         queryClient.setQueryData(CHAVES.leitura, leitura)

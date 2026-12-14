@@ -1,7 +1,7 @@
 // RF17: painel do gestor. Números do período pela data da venda (igual à
 // aba Planilha), vendido por loja da proposta,
 // o que está em andamento agora e os últimos 12 meses. RF18: exportação.
-// Gráficos de uma série só: uma cor (azul-placa), sem legenda, valores em
+// Gráficos de uma série só: uma cor (azul VW), sem legenda, valores em
 // texto ao lado ou no tooltip, e uma visão em tabela.
 import { useQuery } from '@tanstack/react-query'
 import { endOfMonth, endOfYear, format, startOfMonth, startOfYear, subDays, subMonths } from 'date-fns'
@@ -11,6 +11,7 @@ import { useState, type ReactNode } from 'react'
 import { centavosDeDecimal, formatarCentavos } from '@shared/moeda'
 import type { StatusDemanda } from '@shared/tipos'
 import { BotoesExportar } from '@renderer/components/Exportar'
+import { Girando } from '@renderer/components/ui/button'
 import { Pagina } from '@renderer/components/Pagina'
 import { COR_TRILHO, ROTULO_STATUS } from '@renderer/components/Status'
 import { COLUNAS_DEMANDAS } from '@renderer/features/fila/colunas'
@@ -55,24 +56,49 @@ async function buscarIndicadores(inicio: Date, fim: Date): Promise<Indicadores> 
   return data as unknown as Indicadores
 }
 
-function Numeral({ rotulo, valor, detalhe, alerta }: { rotulo: string; valor: ReactNode; detalhe?: ReactNode; alerta?: boolean }): React.JSX.Element {
+function Numeral({
+  rotulo,
+  valor,
+  detalhe,
+  alerta,
+  destaque
+}: {
+  rotulo: string
+  valor: ReactNode
+  detalhe?: ReactNode
+  alerta?: boolean
+  /** O número principal do painel: cartão azul VW. */
+  destaque?: boolean
+}): React.JSX.Element {
   return (
-    <div className="flex min-w-0 flex-col gap-1">
-      <span className="text-[13px] text-grafite">{rotulo}</span>
-      <span className={cn('numeros flex items-center gap-1.5 text-[24px] leading-8 font-semibold', alerta && 'text-alerta-parado')}>
-        {alerta && <AlertTriangle className="size-4" aria-hidden />}
+    <div
+      className={cn(
+        'flex min-w-0 flex-col gap-1.5 rounded-2xl border p-5',
+        destaque ? 'border-vw bg-vw text-white shadow-[0_12px_32px_-18px_rgba(0,30,80,0.6)]' : 'border-linha bg-superficie',
+        alerta && 'border-alerta-parado/30 bg-[#fdf3ee]'
+      )}
+    >
+      <span className={cn('text-[12px] font-semibold tracking-wider uppercase', destaque ? 'text-white/70' : 'text-suave')}>{rotulo}</span>
+      <span
+        className={cn(
+          'numeros flex items-center gap-1.5 truncate text-[28px] leading-9 font-semibold tracking-tight',
+          destaque ? 'text-white' : 'text-vw',
+          alerta && 'text-alerta-parado'
+        )}
+      >
+        {alerta && <AlertTriangle className="size-5 shrink-0" aria-hidden />}
         {valor}
       </span>
-      {detalhe && <span className="text-[13px] text-grafite">{detalhe}</span>}
+      {detalhe && <span className={cn('text-[12px]', destaque ? 'text-white/70' : 'text-suave')}>{detalhe}</span>}
     </div>
   )
 }
 
 function Secao({ titulo, acao, children }: { titulo: string; acao?: ReactNode; children: ReactNode }): React.JSX.Element {
   return (
-    <section className="border border-linha bg-superficie p-5">
-      <header className="mb-4 flex items-center justify-between gap-3">
-        <h2 className="text-[15px] font-semibold">{titulo}</h2>
+    <section className="cartao p-6">
+      <header className="mb-5 flex items-center justify-between gap-3">
+        <h2 className="text-[16px] font-semibold text-vw">{titulo}</h2>
         {acao}
       </header>
       {children}
@@ -87,28 +113,28 @@ function PorLoja({ lojas }: { lojas: Indicadores['por_loja'] }): React.JSX.Eleme
   return (
     <table className="w-full text-[13px]">
       <thead>
-        <tr className="text-left text-[12px] text-grafite">
-          <th className="pb-2 font-medium">Loja da proposta</th>
-          <th className="pb-2 font-medium" aria-label="Vendido (barra)" />
-          <th className="pb-2 text-right font-medium">Vendido</th>
-          <th className="pb-2 text-right font-medium">Vendas</th>
-          <th className="pb-2 text-right font-medium">Registradas</th>
+        <tr className="text-left text-[11px] tracking-wider text-suave uppercase">
+          <th className="pb-3 font-semibold">Loja da proposta</th>
+          <th className="pb-3 font-semibold" aria-label="Vendido (barra)" />
+          <th className="pb-3 text-right font-semibold">Vendido</th>
+          <th className="pb-3 text-right font-semibold">Vendas</th>
+          <th className="pb-3 text-right font-semibold">Registradas</th>
         </tr>
       </thead>
       <tbody className="numeros">
         {ordenadas.map((l) => {
           const largura = (centavos(l.valor_faturado) / max) * 100
           return (
-            <tr key={l.codigo} className="h-8">
+            <tr key={l.codigo} className="h-9">
               <td className="pr-3 whitespace-nowrap">
-                <span className="text-grafite">{l.codigo}</span> {l.nome}
+                <span className="text-suave">{l.codigo}</span> <span className="font-medium text-vw">{l.nome}</span>
               </td>
               <td className="w-[40%] pr-3">
                 {largura > 0 && (
-                  <div className="h-3 rounded-r-[4px] bg-azul-placa" style={{ width: `${Math.max(largura, 1)}%` }} title={`${l.codigo} ${l.nome}: ${reais(l.valor_faturado)}`} />
+                  <div className="h-2.5 rounded-full bg-vw-acao" style={{ width: `${Math.max(largura, 1)}%` }} title={`${l.codigo} ${l.nome}: ${reais(l.valor_faturado)}`} />
                 )}
               </td>
-              <td className="pr-3 text-right whitespace-nowrap">{centavos(l.valor_faturado) > 0 ? reais(l.valor_faturado) : <span className="text-grafite">—</span>}</td>
+              <td className="pr-3 text-right font-semibold whitespace-nowrap text-vw">{centavos(l.valor_faturado) > 0 ? reais(l.valor_faturado) : <span className="text-grafite">—</span>}</td>
               <td className="pr-3 text-right">{l.faturadas || <span className="text-grafite">—</span>}</td>
               <td className="text-right text-grafite">{l.registradas || '—'}</td>
             </tr>
@@ -123,16 +149,16 @@ function EmAndamento({ abertas }: { abertas: Indicadores['abertas_por_status'] }
   const ordem: StatusDemanda[] = ['nova', 'em_proposta', 'proposta_emitida', 'faturada', 'pendente']
   const max = Math.max(1, ...ordem.map((s) => abertas[s as keyof typeof abertas]))
   return (
-    <ul className="flex flex-col gap-2.5 text-[13px]">
+    <ul className="flex flex-col gap-3.5 text-[13px]">
       {ordem.map((s) => {
         const n = abertas[s as keyof typeof abertas]
         return (
           <li key={s} className="grid grid-cols-[120px_1fr_32px] items-center gap-3">
-            <span>{ROTULO_STATUS[s]}</span>
-            <span className="h-3">
-              {n > 0 && <span className={cn('block h-3 rounded-r-[4px]', COR_TRILHO[s])} style={{ width: `${(n / max) * 100}%` }} />}
+            <span className="text-tinta">{ROTULO_STATUS[s]}</span>
+            <span className="h-2.5 overflow-hidden rounded-full bg-nevoa">
+              {n > 0 && <span className={cn('block h-2.5 rounded-full', COR_TRILHO[s])} style={{ width: `${(n / max) * 100}%` }} />}
             </span>
-            <span className="numeros text-right font-medium">{n}</span>
+            <span className="numeros text-right font-semibold text-vw">{n}</span>
           </li>
         )
       })}
@@ -164,19 +190,19 @@ function PorMes({ meses }: { meses: Indicadores['por_mes'] }): React.JSX.Element
               aria-label={`${nomeMes(m.mes, true)}: ${reais(m.valor_faturado)}, ${m.faturadas} vendas`}
             >
               {rotulado && foco === null && (
-                <span className="numeros absolute text-[11px] whitespace-nowrap text-grafite" style={{ bottom: h + 4 }}>
+                <span className="numeros absolute text-[11px] font-semibold whitespace-nowrap text-vw" style={{ bottom: h + 4 }}>
                   {formatarCentavos(valores[i]).replace(/,\d{2}$/, '')}
                 </span>
               )}
               <div
-                className={cn('w-full max-w-9 rounded-t-[4px] bg-azul-placa transition-opacity', foco !== null && foco !== i && 'opacity-40')}
+                className={cn('w-full max-w-9 rounded-t-lg bg-vw-acao transition-opacity', foco !== null && foco !== i && 'opacity-40')}
                 style={{ height: valores[i] > 0 ? Math.max(h, 2) : 0 }}
               />
             </div>
           )
         })}
       </div>
-      <div className="mt-1.5 flex gap-2 text-[11px] text-grafite">
+      <div className="mt-2 flex gap-2 text-[11px] text-suave capitalize">
         {meses.map((m) => (
           <span key={m.mes} className="flex-1 text-center">
             {nomeMes(m.mes)}
@@ -186,12 +212,12 @@ function PorMes({ meses }: { meses: Indicadores['por_mes'] }): React.JSX.Element
       {foco !== null && (
         <div
           role="tooltip"
-          className="pointer-events-none absolute top-0 z-10 rounded-sm border border-linha bg-superficie px-3 py-2 text-[13px]"
+          className="pointer-events-none absolute top-0 z-10 rounded-xl bg-vw px-3.5 py-2.5 text-[13px] text-white shadow-[0_12px_32px_-12px_rgba(0,30,80,0.5)]"
           style={{ left: `clamp(0px, calc(${((foco + 0.5) / meses.length) * 100}% - 80px), calc(100% - 160px))`, width: 160 }}
         >
-          <p className="font-medium capitalize">{nomeMes(meses[foco].mes, true)}</p>
-          <p className="numeros">{reais(meses[foco].valor_faturado)}</p>
-          <p className="numeros text-grafite">{meses[foco].faturadas} vendas</p>
+          <p className="font-semibold capitalize">{nomeMes(meses[foco].mes, true)}</p>
+          <p className="numeros text-[15px] font-semibold">{reais(meses[foco].valor_faturado)}</p>
+          <p className="numeros text-white/70">{meses[foco].faturadas} vendas</p>
         </div>
       )}
     </div>
@@ -202,17 +228,17 @@ function TabelaMeses({ meses }: { meses: Indicadores['por_mes'] }): React.JSX.El
   return (
     <table className="w-full text-[13px]">
       <thead>
-        <tr className="text-left text-[12px] text-grafite">
-          <th className="pb-2 font-medium">Mês</th>
-          <th className="pb-2 text-right font-medium">Vendido</th>
-          <th className="pb-2 text-right font-medium">Vendas</th>
+        <tr className="text-left text-[11px] tracking-wider text-suave uppercase">
+          <th className="pb-3 font-semibold">Mês</th>
+          <th className="pb-3 text-right font-semibold">Vendido</th>
+          <th className="pb-3 text-right font-semibold">Vendas</th>
         </tr>
       </thead>
       <tbody className="numeros">
         {meses.map((m) => (
-          <tr key={m.mes} className="h-7 border-t border-linha">
-            <td className="capitalize">{nomeMes(m.mes, true)}</td>
-            <td className="text-right">{reais(m.valor_faturado)}</td>
+          <tr key={m.mes} className="h-9 border-t border-linha">
+            <td className="text-vw capitalize">{nomeMes(m.mes, true)}</td>
+            <td className="text-right font-semibold text-vw">{reais(m.valor_faturado)}</td>
             <td className="text-right">{m.faturadas}</td>
           </tr>
         ))}
@@ -232,10 +258,11 @@ export function Painel(): React.JSX.Element {
   return (
     <Pagina
       titulo="Painel"
+      descricao="Como estão as vendas do repasse no período escolhido."
       acoes={<BotoesExportar base={`vendas_${iso(inicio)}_a_${iso(fim)}`} colunas={COLUNAS_DEMANDAS} linhas={demandas.data ?? []} />}
     >
       <div className="mb-6 flex items-center gap-4">
-        <div role="tablist" aria-label="Período" className="flex gap-1">
+        <div role="tablist" aria-label="Período" className="flex gap-1 rounded-full border border-linha bg-superficie p-1">
           {PERIODOS.map((p) => (
             <button
               key={p.chave}
@@ -243,24 +270,29 @@ export function Painel(): React.JSX.Element {
               aria-selected={chave === p.chave}
               onClick={() => setChave(p.chave)}
               className={cn(
-                'h-8 rounded-sm px-3 text-[13px] text-grafite hover:bg-superficie hover:text-tinta',
-                chave === p.chave && 'bg-superficie font-medium text-tinta ring-1 ring-linha'
+                'h-8 rounded-full px-4 text-[13px] font-semibold text-suave transition-colors hover:text-vw',
+                chave === p.chave && 'bg-vw text-white hover:text-white'
               )}
             >
               {p.rotulo}
             </button>
           ))}
         </div>
-        <span className="numeros text-[13px] text-grafite">
+        <span className="numeros text-[13px] text-suave">
           {format(inicio, 'dd/MM/yyyy')} a {format(fim, 'dd/MM/yyyy')}
         </span>
       </div>
 
-      {indicadores.isError && <p className="text-erro">{mensagemErro(indicadores.error)}</p>}
+      {indicadores.isPending && (
+        <p className="flex items-center gap-2 text-suave">
+          <Girando /> Calculando os números…
+        </p>
+      )}
+      {indicadores.isError && <p className="rounded-xl border border-erro/20 bg-erro-fundo px-4 py-3 text-erro">{mensagemErro(indicadores.error)}</p>}
       {r && (
         <div className="flex flex-col gap-6">
-          <div className="grid grid-cols-3 gap-x-8 gap-y-5 border border-linha bg-superficie p-5 xl:grid-cols-6">
-            <Numeral rotulo="Vendido" valor={reais(r.valor_faturado)} detalhe="pela data da venda, igual à Planilha" />
+          <div className="grid grid-cols-3 gap-4 min-[1700px]:grid-cols-6">
+            <Numeral destaque rotulo="Vendido" valor={reais(r.valor_faturado)} detalhe="pela data da venda, igual à Planilha" />
             <Numeral rotulo="Vendas" valor={r.faturadas} detalhe={`${r.com_nf} com NF emitida`} />
             <Numeral rotulo="Ticket médio" valor={r.ticket_medio === null ? '—' : reais(r.ticket_medio)} />
             <Numeral
@@ -284,7 +316,7 @@ export function Painel(): React.JSX.Element {
           <Secao
             titulo="Vendido nos últimos 12 meses"
             acao={
-              <button onClick={() => setTabela((t) => !t)} className="text-[13px] text-azul-placa hover:underline">
+              <button onClick={() => setTabela((t) => !t)} className="text-[13px] font-semibold text-vw-acao hover:underline">
                 {tabela ? 'Ver gráfico' : 'Ver como tabela'}
               </button>
             }

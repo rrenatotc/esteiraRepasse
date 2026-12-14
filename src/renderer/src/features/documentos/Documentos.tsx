@@ -54,9 +54,9 @@ const ROTULO_ABA: Partial<Record<EtapaDocumento, string>> = {
 }
 
 const COR: Record<CorPrazo, { bolinha: string; texto: string; rotulo: string }> = {
-  vermelho: { bolinha: 'bg-[#c62828]', texto: 'text-[#c62828]', rotulo: 'Atrasados' },
-  amarelo: { bolinha: 'bg-[#e0a800]', texto: 'text-[#8a6500]', rotulo: 'Vencem amanhã' },
-  verde: { bolinha: 'bg-[#2e7d32]', texto: 'text-[#2e7d32]', rotulo: 'No prazo' }
+  vermelho: { bolinha: 'bg-erro', texto: 'text-erro', rotulo: 'Atrasados' },
+  amarelo: { bolinha: 'bg-[#e0a800]', texto: 'text-atencao', rotulo: 'Vencem amanhã' },
+  verde: { bolinha: 'bg-ok', texto: 'text-ok', rotulo: 'No prazo' }
 }
 const ORDEM_COR: Record<CorPrazo, number> = { vermelho: 0, amarelo: 1, verde: 2 }
 
@@ -131,9 +131,9 @@ function Observacao({ l, onFechar }: { l: Linha; onFechar: () => void }): React.
       ref={caixa}
       role="dialog"
       aria-label={`Observação do processo ${l.p.placa}`}
-      className="absolute right-0 top-full z-20 mt-1 flex w-[360px] flex-col gap-2 border border-linha bg-superficie p-3 shadow-lg"
+      className="animate-surgir absolute top-full right-0 z-20 mt-2 flex w-[360px] flex-col gap-2.5 rounded-2xl border border-linha bg-white p-4 shadow-[0_18px_40px_-16px_rgba(0,30,80,0.35)]"
     >
-      <label htmlFor={`obs-${l.p.id}`} className="text-[13px] font-medium">
+      <label htmlFor={`obs-${l.p.id}`} className="text-[13px] font-semibold text-vw">
         Observação · <span className="tipo-placa">{l.p.placa}</span>
       </label>
       <textarea
@@ -144,7 +144,7 @@ function Observacao({ l, onFechar }: { l: Linha; onFechar: () => void }): React.
         value={texto}
         onChange={(e) => setTexto(e.target.value)}
         placeholder="O que travou o processo?"
-        className="resize-none border border-linha bg-papel p-2 text-[13px] outline-none focus:border-azul-placa"
+        className="resize-none rounded-xl border border-linha bg-nevoa p-2.5 text-[13px] text-vw outline-none transition-[border-color,box-shadow] focus:border-vw-acao focus:bg-white focus:ring-4 focus:ring-vw-acao/15"
       />
       {salvar.isError && <Mensagem tom="erro">{mensagemErro(salvar.error)}</Mensagem>}
       <span className="flex justify-end gap-2">
@@ -237,25 +237,25 @@ function LinhaProcesso({
   const [anotando, setAnotando] = useState(false)
   const obs = l.p.observacao_documento
   return (
-    <li className="border-b border-linha bg-superficie px-4 py-2 last:border-b-0 hover:bg-papel">
+    <li className="cartao px-4 py-3 transition-shadow hover:shadow-[0_8px_24px_-16px_rgba(0,30,80,0.35)]">
       <div className="grid grid-cols-[14px_96px_minmax(0,1.3fr)_minmax(0,1fr)_140px_110px_auto] items-center gap-3">
-        <span className={cn('size-2.5 rounded-full', COR[l.cor].bolinha)} title={COR[l.cor].rotulo} />
+        <span className={cn('size-2.5 rounded-full ring-4 ring-nevoa', COR[l.cor].bolinha)} title={COR[l.cor].rotulo} />
         <button
-          className="tipo-placa text-left text-[14px] hover:underline"
+          className="tipo-placa justify-self-start rounded-md border border-vw/25 bg-white px-2 py-0.5 text-left text-[14px] text-vw transition-colors hover:border-vw-acao hover:text-vw-acao"
           onClick={() => navegar(`/app/fila/${l.p.id}`)}
           title="Abrir a demanda"
         >
           {l.p.placa}
         </button>
         <span className="min-w-0">
-          <span className="block truncate text-[13px]">{l.nome}</span>
-          <span className="block truncate text-[12px] text-grafite">
+          <span className="block truncate text-[13px] font-semibold text-vw">{l.nome}</span>
+          <span className="block truncate text-[12px] text-suave">
             {l.veiculo} · {l.p.loja?.codigo}
           </span>
         </span>
-        <span className="truncate text-[13px]">{rotuloEtapa(l.etapa, l.p.documento_veiculo)}</span>
-        <span className={cn('numeros text-[12px] font-medium', COR[l.cor].texto)}>{textoPrazo(l)}</span>
-        <span className="numeros text-[12px] text-grafite">
+        <span className="truncate text-[13px] text-vw">{rotuloEtapa(l.etapa, l.p.documento_veiculo)}</span>
+        <span className={cn('numeros text-[12px] font-semibold', COR[l.cor].texto)}>{textoPrazo(l)}</span>
+        <span className="numeros text-[12px] text-suave">
           {l.dias === 0 ? 'entrou hoje' : `há ${l.dias} ${l.dias === 1 ? 'dia' : 'dias'}`}
         </span>
         <span className="relative flex items-center justify-end gap-1">
@@ -286,7 +286,7 @@ function LinhaProcesso({
               onClick={() => setAnotando((v) => !v)}
               title={obs ? 'Editar a observação' : 'Adicionar observação'}
               aria-label="Observação"
-              className={cn(obs && 'text-[#8a6500]')}
+              className={cn(obs && 'bg-atencao-fundo text-atencao')}
             >
               <MessageSquareText className="size-3.5" aria-hidden />
             </Button>
@@ -299,7 +299,7 @@ function LinhaProcesso({
         </span>
       </div>
       {obs && (
-        <p className="ml-[122px] mt-1 truncate bg-[#fff3d6] px-2 py-0.5 text-[12px] text-[#8a6500]" title={obs}>
+        <p className="mt-2 ml-[122px] truncate rounded-lg bg-atencao-fundo px-2.5 py-1 text-[12px] font-medium text-atencao" title={obs}>
           {obs}
         </p>
       )}
@@ -366,11 +366,11 @@ function Revisao({ lido }: { lido: ArquivoLido }): React.JSX.Element {
     (!outroComprador || ignorar)
 
   return (
-    <li className="flex flex-col gap-2 border border-linha bg-superficie p-3">
+    <li className="cartao flex flex-col gap-2.5 p-4">
       <div className="flex items-baseline justify-between gap-3">
-        <span className="min-w-0 truncate font-medium">{lido.arquivo}</span>
+        <span className="min-w-0 truncate font-semibold text-vw">{lido.arquivo}</span>
         <button
-          className="shrink-0 text-[13px] text-azul-placa hover:underline"
+          className="shrink-0 text-[13px] font-semibold text-vw-acao hover:underline"
           onClick={() => abrir.mutate()}
         >
           Abrir o PDF
@@ -381,10 +381,10 @@ function Revisao({ lido }: { lido: ArquivoLido }): React.JSX.Element {
           parecia que o clique não fazia nada. */}
       {falha && <Mensagem tom="erro">Não arquivou: {falha}</Mensagem>}
       <div className="grid grid-cols-[110px_minmax(0,1fr)_150px_120px_140px_auto] items-end gap-2">
-        <label className="flex flex-col gap-1 text-[12px] text-grafite">
+        <label className="flex flex-col gap-1 text-[12px] font-medium text-suave">
           Placa
           <Input
-            className="tipo-placa h-8 uppercase"
+            className="tipo-placa h-9 uppercase"
             value={placa}
             maxLength={8}
             onChange={(e) => {
@@ -393,9 +393,9 @@ function Revisao({ lido }: { lido: ArquivoLido }): React.JSX.Element {
             }}
           />
         </label>
-        <label className="flex flex-col gap-1 text-[12px] text-grafite">
+        <label className="flex flex-col gap-1 text-[12px] font-medium text-suave">
           Venda
-          <Selecao className="h-8" value={escolhida} onChange={(e) => setDemandaId(e.target.value)}>
+          <Selecao className="h-9" value={escolhida} onChange={(e) => setDemandaId(e.target.value)}>
             <option value="">
               {candidatas.data?.length
                 ? 'Escolher…'
@@ -410,10 +410,10 @@ function Revisao({ lido }: { lido: ArquivoLido }): React.JSX.Element {
             ))}
           </Selecao>
         </label>
-        <label className="flex flex-col gap-1 text-[12px] text-grafite">
+        <label className="flex flex-col gap-1 text-[12px] font-medium text-suave">
           Documento
           <Selecao
-            className="h-8"
+            className="h-9"
             value={tipo}
             onChange={(e) => setTipo(e.target.value as TipoDocumento)}
           >
@@ -424,19 +424,19 @@ function Revisao({ lido }: { lido: ArquivoLido }): React.JSX.Element {
             ))}
           </Selecao>
         </label>
-        <label className="flex flex-col gap-1 text-[12px] text-grafite">
+        <label className="flex flex-col gap-1 text-[12px] font-medium text-suave">
           Número
           <Input
-            className="numeros h-8"
+            className="numeros h-9"
             value={numero}
             onChange={(e) => setNumero(e.target.value)}
           />
         </label>
-        <label className="flex flex-col gap-1 text-[12px] text-grafite">
+        <label className="flex flex-col gap-1 text-[12px] font-medium text-suave">
           Data de emissão
           <Input
             type="date"
-            className="numeros h-8"
+            className="numeros h-9"
             value={data}
             onChange={(e) => setData(e.target.value)}
           />
@@ -453,7 +453,7 @@ function Revisao({ lido }: { lido: ArquivoLido }): React.JSX.Element {
         <label className="flex items-center gap-2 text-[13px]">
           <input
             type="checkbox"
-            className="size-4 accent-azul-placa"
+            className="size-4 accent-vw-acao"
             checked={ignorar}
             onChange={(e) => setIgnorar(e.target.checked)}
           />
@@ -575,10 +575,10 @@ export function Documentos(): React.JSX.Element {
 
   return (
     <div className="flex h-full flex-col">
-      <header className="flex flex-col gap-3 border-b border-linha bg-superficie px-5 pt-3">
+      <header className="flex flex-col gap-4 border-b border-linha bg-white px-8 pt-6 pb-4">
         <div className="flex items-center gap-3">
-          <h1 className="text-[17px] font-semibold">Documentos</h1>
-          <span className="numeros text-[13px] text-grafite">
+          <h1 className="font-display text-[26px] font-semibold tracking-tight text-vw">Documentos</h1>
+          <span className="numeros rounded-full bg-nevoa px-2.5 py-1 text-[12px] font-medium text-suave">
             {linhas.length} {linhas.length === 1 ? 'processo' : 'processos'} em andamento
           </span>
           <span className="ml-auto flex gap-2">
@@ -588,14 +588,14 @@ export function Documentos(): React.JSX.Element {
                 aria-pressed={cor === c}
                 onClick={() => setCor(cor === c ? null : c)}
                 className={cn(
-                  'flex items-center gap-1.5 rounded-sm border px-2.5 py-1 text-[12px]',
+                  'flex h-8 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium text-vw transition-colors',
                   cor === c
-                    ? 'border-tinta bg-papel font-medium'
-                    : 'border-linha bg-superficie hover:bg-papel'
+                    ? 'border-vw bg-vw text-white'
+                    : 'border-linha bg-white hover:border-vw/40 hover:bg-nevoa'
                 )}
               >
                 <span className={cn('size-2.5 rounded-full', COR[c].bolinha)} />
-                {COR[c].rotulo} <span className="numeros font-medium">{contaCor(c)}</span>
+                {COR[c].rotulo} <span className="numeros font-semibold">{contaCor(c)}</span>
               </button>
             ))}
             {ehRepasse && (
@@ -610,8 +610,8 @@ export function Documentos(): React.JSX.Element {
             )}
           </span>
         </div>
-        <div className="flex items-end gap-4">
-          <nav className="flex gap-1" aria-label="Etapas">
+        <div className="flex items-center gap-4">
+          <nav className="flex gap-1 rounded-full bg-nevoa p-1" aria-label="Etapas">
             {(['todos', ...ABAS] as const).map((e) => {
               const n = e === 'todos' ? daBusca.length : daBusca.filter((l) => l.etapa === e).length
               return (
@@ -620,23 +620,23 @@ export function Documentos(): React.JSX.Element {
                   aria-pressed={aba === e}
                   onClick={() => setAba(e)}
                   className={cn(
-                    '-mb-px border-b-2 px-3 pb-2 text-[13px]',
+                    'flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition-colors',
                     aba === e
-                      ? 'border-azul-placa font-medium text-azul-placa'
-                      : 'border-transparent text-grafite hover:text-tinta'
+                      ? 'bg-white text-vw shadow-[0_1px_3px_rgba(0,30,80,0.15)]'
+                      : 'text-suave hover:text-vw'
                   )}
                 >
                   {e === 'todos' ? 'Todos' : (ROTULO_ABA[e] ?? INFO_ETAPA[e].rotulo)}{' '}
-                  <span className="numeros">{n}</span>
+                  <span className={cn('numeros rounded-full px-1.5 text-[11px] font-semibold', aba === e ? 'bg-vw-acao text-white' : 'bg-white/70')}>{n}</span>
                 </button>
               )
             })}
           </nav>
-          <span className="mb-2 ml-auto flex items-center gap-2">
+          <span className="ml-auto flex items-center gap-2">
             {aba === 'finalizado' &&
               finalizados.length > 0 &&
               (confirmarTodos ? (
-                <span className="flex items-center gap-1 text-[13px]">
+                <span className="flex items-center gap-1.5 rounded-full bg-superficie-selecionada py-1 pr-1 pl-3 text-[13px] font-medium text-vw">
                   Concluir {finalizados.length} {finalizados.length === 1 ? 'venda' : 'vendas'}?
                   <Button
                     tamanho="sm"
@@ -654,7 +654,7 @@ export function Documentos(): React.JSX.Element {
                   <CheckCheck className="size-3.5" aria-hidden /> Concluir todos
                 </Button>
               ))}
-            <Selecao className="h-8 w-36" value={loja} onChange={(e) => setLoja(e.target.value)}>
+            <Selecao className="h-9 w-40" value={loja} onChange={(e) => setLoja(e.target.value)}>
               <option value="">Todas as lojas</option>
               {lojas.map((c) => (
                 <option key={c} value={c}>
@@ -663,9 +663,9 @@ export function Documentos(): React.JSX.Element {
               ))}
             </Selecao>
             <label className="relative">
-              <Search className="absolute left-2 top-2 size-4 text-grafite" aria-hidden />
+              <Search className="pointer-events-none absolute top-2.5 left-3.5 size-4 text-suave" aria-hidden />
               <Input
-                className="h-8 w-64 pl-8"
+                className="h-9 w-64 rounded-full bg-nevoa pl-10 hover:bg-white focus-visible:bg-white"
                 placeholder="Placa, lojista ou veículo"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
@@ -675,7 +675,7 @@ export function Documentos(): React.JSX.Element {
         </div>
       </header>
 
-      <div className="min-h-0 flex-1 overflow-auto bg-papel px-5 py-4">
+      <div className="min-h-0 flex-1 overflow-auto bg-nevoa px-8 py-6">
         {status.data && !status.data.acessivel && (
           <div className="mb-3">
             <Mensagem tom="alerta">
@@ -691,12 +691,12 @@ export function Documentos(): React.JSX.Element {
         )}
 
         {!!revisar.data?.length && (
-          <details className="mb-4 border border-linha bg-superficie">
-            <summary className="cursor-pointer px-4 py-2 text-[13px] font-medium text-alerta-parado">
+          <details className="mb-4 overflow-hidden rounded-2xl border border-alerta-parado/25 bg-white">
+            <summary className="cursor-pointer bg-erro-fundo px-4 py-3 text-[13px] font-semibold text-alerta-parado">
               {revisar.data.length} {revisar.data.length === 1 ? 'PDF' : 'PDFs'} para revisar — o
               sistema ficou em dúvida e não arquivou
             </summary>
-            <ul className="flex flex-col gap-2 p-3">
+            <ul className="flex flex-col gap-2 bg-nevoa p-3">
               {revisar.data.map((lido) => (
                 <Revisao key={lido.arquivo} lido={lido} />
               ))}
@@ -705,11 +705,11 @@ export function Documentos(): React.JSX.Element {
         )}
 
         {visiveis.length === 0 ? (
-          <p className="border border-dashed border-linha bg-superficie px-4 py-10 text-center text-[13px] text-grafite">
+          <p className="rounded-2xl border border-dashed border-linha bg-white px-4 py-16 text-center text-[14px] text-suave">
             {processos.isLoading ? 'Carregando…' : 'Nenhum processo com esses filtros.'}
           </p>
         ) : (
-          <ul className="border border-linha">
+          <ul className="flex flex-col gap-2">
             {visiveis.map((l) => (
               <LinhaProcesso
                 key={l.p.id}

@@ -9,12 +9,12 @@ import { CODIGO_DEMANDA, type Demanda } from '@shared/tipos'
 import { useAuth } from '@renderer/app/auth'
 import { Pagina } from '@renderer/components/Pagina'
 import { Placa } from '@renderer/components/Placa'
-import { Button, botao } from '@renderer/components/ui/button'
+import { Button, Girando, botao } from '@renderer/components/ui/button'
 import { useOnline } from '@renderer/hooks/useOnline'
 import { mensagemErro } from '@renderer/lib/erros'
 import { jsonPlanilha, PLANILHA_VAZIA, type DadosPlanilha } from '@renderer/features/planilha/dados'
 import { listarLojas, registrarVenda } from './api'
-import { Etapas, Mensagem, Rodape } from './componentes'
+import { CartaoPasso, Etapas, Mensagem, Rodape, TituloPasso } from './componentes'
 import { PassoLojista, type DadosLojista } from './PassoLojista'
 import { descricaoVeiculo, PassoPlaca, type DadosPlaca } from './PassoPlaca'
 import { PassoValor, type DadosValor } from './PassoValor'
@@ -36,8 +36,8 @@ function novoRascunho(lojaId: number | null): Rascunho {
 
 function Linha({ rotulo, children }: { rotulo: string; children: React.ReactNode }): React.JSX.Element {
   return (
-    <div className="grid grid-cols-[160px_1fr] gap-4 border-b border-linha py-3 last:border-0">
-      <dt className="text-grafite">{rotulo}</dt>
+    <div className="grid grid-cols-[140px_1fr] items-center gap-4 px-5 py-4">
+      <dt className="text-xs font-semibold tracking-wider text-suave uppercase">{rotulo}</dt>
       <dd className="min-w-0">{children}</dd>
     </div>
   )
@@ -104,16 +104,15 @@ function Revisao({
   })
 
   const editar = (passo: number): React.JSX.Element => (
-    <button type="button" onClick={() => onEditar(passo)} className="ml-3 text-[13px] text-azul-placa hover:underline">
+    <button type="button" onClick={() => onEditar(passo)} className="ml-3 text-[13px] font-semibold text-vw-acao hover:underline">
       Alterar
     </button>
   )
 
   return (
     <div>
-      <h2 className="mb-1 text-[17px] font-semibold">Confira antes de enviar</h2>
-      <p className="mb-6 text-grafite">Depois de enviada, a venda vai para a fila do repasse.</p>
-      <dl className="border border-linha bg-superficie px-5">
+      <TituloPasso titulo="Confira antes de enviar">Depois de enviada, a venda vai para a fila do repasse.</TituloPasso>
+      <dl className="divide-y divide-linha rounded-2xl border border-linha">
         <Linha rotulo="Veículo">
           <span className="flex items-center gap-3">
             <Placa placa={placa.placa} />
@@ -128,7 +127,7 @@ function Revisao({
           <span className="numeros block text-[13px] text-grafite">{formatarDocumento(lojista.documento)}</span>
         </Linha>
         <Linha rotulo="Valor de venda">
-          <span className="numeros text-[17px] font-semibold">{formatarCentavos(valor.centavos!)}</span>
+          <span className="numeros text-[20px] font-semibold text-vw">{formatarCentavos(valor.centavos!)}</span>
           {editar(2)}
         </Linha>
         <Linha rotulo="Loja da proposta">{loja ? `${loja.codigo} ${loja.nome}` : '—'}</Linha>
@@ -145,10 +144,11 @@ function Revisao({
       </div>
 
       <Rodape>
-        <Button variante="secundario" onClick={onVoltar} disabled={registrar.isPending}>
+        <Button variante="fantasma" onClick={onVoltar} disabled={registrar.isPending}>
           Voltar
         </Button>
-        <Button onClick={() => registrar.mutate()} disabled={!online || registrar.isPending}>
+        <Button tamanho="lg" onClick={() => registrar.mutate()} disabled={!online || registrar.isPending}>
+          {registrar.isPending && <Girando />}
           {registrar.isPending ? 'Enviando…' : 'Registrar venda'}
         </Button>
       </Rodape>
@@ -158,32 +158,42 @@ function Revisao({
 
 export function RegistrarVenda(): React.JSX.Element {
   const { perfil } = useAuth()
-  const [passo, setPasso] = useState(0)
+  const [passo, setPassoAtual] = useState(0)
+  const [direcao, setDirecao] = useState<'direita' | 'esquerda'>('direita')
   const [rascunho, setRascunho] = useState<Rascunho>(() => novoRascunho(perfil?.loja_id ?? null))
   const [registrada, setRegistrada] = useState<Demanda | null>(null)
+
+  function setPasso(novo: number): void {
+    setDirecao(novo >= passo ? 'direita' : 'esquerda')
+    setPassoAtual(novo)
+  }
 
   function recomecar(): void {
     setRascunho(novoRascunho(perfil?.loja_id ?? null))
     setRegistrada(null)
-    setPasso(0)
+    setDirecao('direita')
+    setPassoAtual(0)
   }
 
   if (registrada) {
     return (
       <Pagina titulo="Registrar venda" estreita>
-        <div className="animate-surgir flex flex-col items-start gap-4 border border-linha bg-superficie px-6 py-6">
-          <CheckCircle2 className="size-6 text-status-faturada" aria-hidden />
+        <div className="animate-surgir cartao flex flex-col items-center gap-5 px-8 py-12 text-center shadow-[0_12px_40px_-20px_rgba(0,30,80,0.18)]">
+          <span className="flex size-16 items-center justify-center rounded-full bg-ok-fundo">
+            <CheckCircle2 className="size-8 text-ok" aria-hidden />
+          </span>
           <div>
-            <h2 className="text-[17px] font-semibold">Venda registrada: {CODIGO_DEMANDA(registrada.codigo)}</h2>
-            <p className="text-grafite">
-              Placa {registrada.placa} enviada para a fila do repasse. Você recebe um aviso quando o status mudar.
+            <h2 className="text-[24px] font-semibold tracking-tight text-vw">Venda registrada: {CODIGO_DEMANDA(registrada.codigo)}</h2>
+            <p className="mx-auto mt-2 flex max-w-[440px] flex-wrap items-center justify-center gap-x-2 gap-y-1 text-suave">
+              <span>Placa</span> <Placa placa={registrada.placa} /> <span>enviada para a fila do repasse.</span>
+              <span>Você recebe um aviso quando o status mudar.</span>
             </p>
           </div>
-          <div className="flex gap-2">
-            <Button onClick={recomecar}>Registrar outra venda</Button>
+          <div className="mt-2 flex gap-2">
             <Link to="/app/vendas" className={botao({ variante: 'secundario' })}>
               Ver minhas vendas
             </Link>
+            <Button onClick={recomecar}>Registrar outra venda</Button>
           </div>
         </div>
       </Pagina>
@@ -191,44 +201,46 @@ export function RegistrarVenda(): React.JSX.Element {
   }
 
   return (
-    <Pagina titulo="Registrar venda" estreita>
+    <Pagina titulo="Registrar venda" descricao="Quatro passos rápidos. A venda só vai para o repasse no final." estreita>
       <Etapas atual={passo} />
-      {passo === 0 && (
-        <PassoPlaca
-          inicial={rascunho.placa}
-          onAvancar={(placa) => {
-            setRascunho({ ...rascunho, placa })
-            setPasso(1)
-          }}
-        />
-      )}
-      {passo === 1 && (
-        <PassoLojista
-          inicial={rascunho.lojista}
-          onVoltar={() => setPasso(0)}
-          onAvancar={(lojista) => {
-            setRascunho({ ...rascunho, lojista })
-            setPasso(2)
-          }}
-        />
-      )}
-      {passo === 2 && (
-        <PassoValor
-          inicial={rascunho.valor}
-          veiculoFipe={(() => {
-            const v = rascunho.placa.veiculo ?? rascunho.placa.manual
-            return v ? veiculoParaFipe(v) : null
-          })()}
-          onVoltar={() => setPasso(1)}
-          onAvancar={(valor) => {
-            setRascunho({ ...rascunho, valor })
-            setPasso(3)
-          }}
-        />
-      )}
-      {passo === 3 && (
-        <Revisao rascunho={rascunho} onEditar={setPasso} onVoltar={() => setPasso(2)} onRegistrada={setRegistrada} />
-      )}
+      <CartaoPasso chave={passo} direcao={direcao}>
+        {passo === 0 && (
+          <PassoPlaca
+            inicial={rascunho.placa}
+            onAvancar={(placa) => {
+              setRascunho({ ...rascunho, placa })
+              setPasso(1)
+            }}
+          />
+        )}
+        {passo === 1 && (
+          <PassoLojista
+            inicial={rascunho.lojista}
+            onVoltar={() => setPasso(0)}
+            onAvancar={(lojista) => {
+              setRascunho({ ...rascunho, lojista })
+              setPasso(2)
+            }}
+          />
+        )}
+        {passo === 2 && (
+          <PassoValor
+            inicial={rascunho.valor}
+            veiculoFipe={(() => {
+              const v = rascunho.placa.veiculo ?? rascunho.placa.manual
+              return v ? veiculoParaFipe(v) : null
+            })()}
+            onVoltar={() => setPasso(1)}
+            onAvancar={(valor) => {
+              setRascunho({ ...rascunho, valor })
+              setPasso(3)
+            }}
+          />
+        )}
+        {passo === 3 && (
+          <Revisao rascunho={rascunho} onEditar={setPasso} onVoltar={() => setPasso(2)} onRegistrada={setRegistrada} />
+        )}
+      </CartaoPasso>
     </Pagina>
   )
 }

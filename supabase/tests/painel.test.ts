@@ -78,7 +78,7 @@ describe('indicadores_painel', () => {
     const l42 = r.por_loja.find((l) => l.codigo === '4.2')!
     expect(l42).toMatchObject({ faturadas: 2 })
     expect(Number(l42.valor_faturado)).toBe(150000.5)
-    expect(r.por_loja).toHaveLength(11)
+    expect(r.por_loja).toHaveLength(12)
     expect(r.horas_ate_faturar).not.toBeNull()
   })
 

@@ -57,9 +57,9 @@ export function PastasDocumentos(): React.JSX.Element {
     <div className="flex flex-col gap-4">
       {PASTAS.map(({ base, rotulo, ajuda }) => (
         <div key={base} className="flex flex-col gap-1.5">
-          <span className="text-[13px] font-medium">{rotulo}</span>
+          <span className="text-[13px] font-semibold text-vw">{rotulo}</span>
           <div className="flex items-center gap-3">
-            <code className="min-w-0 flex-1 truncate rounded-sm border border-linha bg-papel px-3 py-2 text-[13px]">
+            <code className="min-w-0 flex-1 truncate rounded-xl border border-linha bg-nevoa px-3.5 py-2 text-[13px] text-vw">
               {status.data?.[base] ?? '…'}
             </code>
             <Button
@@ -115,7 +115,7 @@ function FormEmpresa({
   const valido = f.razao_social.trim() !== '' && f.cnpj.replace(/\D/g, '').length === 14
   return (
     <form
-      className="flex flex-col gap-3 border border-linha bg-papel p-3"
+      className="flex flex-col gap-3 rounded-2xl border border-linha bg-nevoa p-4"
       onSubmit={(e) => {
         e.preventDefault()
         if (valido) salvar.mutate()
@@ -202,11 +202,11 @@ export function EmpresasAcordo(): React.JSX.Element {
         O acordo sai em nome da empresa que vendeu o carro. Cadastre cada empresa uma vez e diga
         qual vale para cada loja.
       </p>
-      <ul className="flex flex-col divide-y divide-linha border-y border-linha">
+      <ul className="flex flex-col divide-y divide-linha overflow-hidden rounded-2xl border border-linha bg-white">
         {empresas.data?.map((e) => (
-          <li key={e.id} className="flex items-center gap-3 py-2">
+          <li key={e.id} className="flex items-center gap-3 px-4 py-2.5">
             <span className="min-w-0 flex-1">
-              <span className="block truncate font-medium">{e.razao_social}</span>
+              <span className="block truncate font-semibold text-vw">{e.razao_social}</span>
               <span className="numeros block text-[13px] text-grafite">
                 {e.cnpj} · {e.cidade}
               </span>
@@ -238,7 +238,7 @@ export function EmpresasAcordo(): React.JSX.Element {
               <span className="numeros">{l.codigo}</span> {l.nome}
             </span>
             <Selecao
-              className="h-8"
+              className="h-9"
               value={l.empresa_acordo_id ?? ''}
               disabled={ligar.isPending}
               onChange={(e) =>
@@ -290,8 +290,8 @@ function EditorModelo({ modelo }: { modelo: Modelo }): React.JSX.Element {
   })
   if (!aberto) {
     return (
-      <div className="flex items-center justify-between gap-3 py-2">
-        <span>{NOME_MODELO[modelo.chave] ?? modelo.chave}</span>
+      <div className="flex items-center justify-between gap-3 py-2.5">
+        <span className="font-medium text-vw">{NOME_MODELO[modelo.chave] ?? modelo.chave}</span>
         <Button variante="fantasma" tamanho="sm" onClick={() => setAberto(true)}>
           Editar texto
         </Button>
@@ -299,8 +299,8 @@ function EditorModelo({ modelo }: { modelo: Modelo }): React.JSX.Element {
     )
   }
   return (
-    <div className="flex flex-col gap-3 border border-linha bg-papel p-3">
-      <p className="font-medium">{NOME_MODELO[modelo.chave] ?? modelo.chave}</p>
+    <div className="flex flex-col gap-3 rounded-2xl border border-linha bg-nevoa p-4">
+      <p className="font-semibold text-vw">{NOME_MODELO[modelo.chave] ?? modelo.chave}</p>
       <Campo rotulo="Título">
         {(p) => <Input {...p} value={titulo} onChange={(e) => setTitulo(e.target.value)} />}
       </Campo>
@@ -377,7 +377,7 @@ function LinhaContato({ contato }: { contato: Contato }): React.JSX.Element {
   return (
     <div className="flex flex-col gap-1">
       <div className="grid grid-cols-[110px_1fr_180px_auto] items-center gap-2">
-        <span className="text-[13px] font-medium">
+        <span className="text-[13px] font-semibold text-vw">
           {NOME_CONTATO[contato.chave] ?? contato.chave}
         </span>
         <Input

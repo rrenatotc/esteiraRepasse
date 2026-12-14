@@ -59,20 +59,20 @@ function Item({ aviso }: { aviso: AvisoParaConfirmar }): React.JSX.Element {
   })
   const nome = aviso.lojista?.nome_fantasia?.trim() || aviso.lojista?.razao_social || 'Lojista'
   return (
-    <li className="flex flex-col gap-2 border-t border-linha px-4 py-3 first:border-t-0">
+    <li className="flex flex-col gap-2 border-t border-linha px-5 py-3.5 first:border-t-0">
       <p className="text-[13px]">
-        <span className="font-medium">{nome}</span>
+        <span className="font-semibold text-vw">{nome}</span>
         {aviso.demanda && (
-          <span className="text-grafite">
+          <span className="text-suave">
             {' '}
             · {aviso.demanda.placa} · {CODIGO_DEMANDA(aviso.demanda.codigo)}
           </span>
         )}
       </p>
-      <label className="flex flex-col gap-1 text-[12px] text-grafite">
+      <label className="flex flex-col gap-1 text-[12px] font-semibold text-suave">
         WhatsApp do lojista
         <Input
-          className="numeros h-8"
+          className="numeros h-9"
           value={telefone}
           onChange={(e) => setTelefone(mascararTelefone(e.target.value))}
           aria-invalid={!valido}
@@ -85,13 +85,13 @@ function Item({ aviso }: { aviso: AvisoParaConfirmar }): React.JSX.Element {
         </p>
       )}
       <button
-        className="self-start text-[12px] text-azul-placa hover:underline"
+        className="self-start text-[12px] font-medium text-vw-acao hover:underline"
         onClick={() => setVerTexto((v) => !v)}
       >
         {verTexto ? 'Esconder a mensagem' : 'Ver a mensagem'}
       </button>
       {verTexto && (
-        <p className="max-h-40 overflow-auto whitespace-pre-wrap rounded-sm bg-papel px-2 py-1.5 text-[12px]">
+        <p className="max-h-40 overflow-auto whitespace-pre-wrap rounded-xl bg-nevoa px-3 py-2 text-[12px]">
           {aviso.texto}
         </p>
       )}
@@ -133,15 +133,15 @@ export function ConfirmarWhatsapp({ ativo }: { ativo: boolean }): React.JSX.Elem
   return (
     <section
       aria-label="Confirmar WhatsApp dos lojistas"
-      className="fixed right-5 bottom-5 z-30 flex max-h-[70vh] w-[380px] flex-col border border-linha bg-superficie shadow-lg"
+      className="cartao animate-surgir fixed right-5 bottom-5 z-30 flex max-h-[70vh] w-[390px] flex-col overflow-hidden shadow-[0_24px_60px_-20px_rgba(0,30,80,0.45)]"
     >
-      <header className="flex items-center gap-2 border-b border-linha bg-papel px-4 py-2.5">
-        <MessageCircle className="size-4 text-status-faturada" aria-hidden />
+      <header className="flex items-center gap-2 bg-vw px-5 py-3 text-white">
+        <MessageCircle className="size-4 text-vw-claro" aria-hidden />
         <p className="flex-1 text-[13px] font-semibold">
           Confirme o WhatsApp antes do aviso · <span className="numeros">{lista.length}</span>
         </p>
         <button
-          className="text-[12px] text-grafite hover:text-tinta"
+          className="rounded-full px-2.5 py-0.5 text-[12px] text-white/80 transition-colors hover:bg-white/10 hover:text-white"
           onClick={() => setMinimizada((m) => !m)}
         >
           {minimizada ? 'Abrir' : 'Minimizar'}

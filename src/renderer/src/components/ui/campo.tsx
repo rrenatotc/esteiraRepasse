@@ -9,8 +9,8 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
     <input
       ref={ref}
       className={cn(
-        'h-9 w-full rounded-sm border border-linha bg-superficie px-3 text-tinta placeholder:text-grafite/70',
-        'focus-visible:border-azul-placa focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azul-placa/25',
+        'h-10 w-full rounded-xl border border-linha bg-superficie px-3.5 text-tinta placeholder:text-grafite/70 transition-colors',
+        'hover:border-vw/30 focus-visible:border-vw-acao focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-vw-acao/12',
         'aria-[invalid=true]:border-erro disabled:bg-papel',
         className
       )}
@@ -32,7 +32,7 @@ export function Campo({ rotulo, erro, ajuda, children }: CampoProps): React.JSX.
   const idDescricao = erro || ajuda ? `${id}-descricao` : undefined
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-medium text-tinta">
+      <label htmlFor={id} className="text-[13px] font-semibold text-tinta">
         {rotulo}
       </label>
       {children({ id, 'aria-invalid': !!erro, 'aria-describedby': idDescricao })}

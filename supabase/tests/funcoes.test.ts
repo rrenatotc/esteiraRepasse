@@ -61,7 +61,7 @@ describe('utilitários', () => {
     expect(await sql(`select public.rotulo_status('proposta_emitida') r`, [])).toBe('Proposta emitida')
   })
 
-  it('seed tem as 11 lojas', async () => {
-    expect(await sql<number>('select count(*)::int r from public.lojas', [])).toBe(11)
+  it('seed tem as 12 lojas', async () => {
+    expect(await sql<number>('select count(*)::int r from public.lojas', [])).toBe(12)
   })
 })

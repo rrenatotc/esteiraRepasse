@@ -36,6 +36,7 @@ export function MinhasVendas(): React.JSX.Element {
   return (
     <Pagina
       titulo="Minhas vendas"
+      descricao="Tudo o que você registrou, com o status atualizado em tempo real."
       acoes={
         <Link to="/app/vendas/nova" className={botao()}>
           Registrar venda
@@ -43,16 +44,20 @@ export function MinhasVendas(): React.JSX.Element {
       }
     >
       {pendentes.data && pendentes.data.length > 0 && (
-        <section aria-label="Pendências" className="mb-6 flex flex-col gap-2">
+        <section aria-label="Pendências" className="mb-7 flex flex-col gap-2.5">
           <h2 className="flex items-center gap-2 text-[15px] font-semibold text-alerta-parado">
             <AlertTriangle className="size-4" aria-hidden />
             {pendentes.data.length === 1 ? '1 venda voltou para você corrigir' : `${pendentes.data.length} vendas voltaram para você corrigir`}
           </h2>
           {pendentes.data.map((d) => (
-            <div key={d.id} className="animate-surgir flex items-center gap-4 border border-l-[3px] border-linha border-l-status-pendente bg-superficie px-4 py-3">
+            <div
+              key={d.id}
+              className="animate-surgir relative flex items-center gap-4 overflow-hidden rounded-2xl border border-status-pendente/25 bg-superficie py-3.5 pr-4 pl-6 shadow-[0_8px_24px_-18px_rgba(180,70,27,0.45)]"
+            >
+              <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-status-pendente" />
               <Placa placa={d.placa} />
               <div className="min-w-0 flex-1">
-                <p className="font-medium">
+                <p className="font-semibold text-vw">
                   <span className="numeros">{CODIGO_DEMANDA(d.codigo)}</span> · {snapshot(d).marca} {snapshot(d).modelo}
                 </p>
                 <p className="text-alerta-parado">Motivo: {d.motivo_ultimo}</p>
@@ -65,7 +70,7 @@ export function MinhasVendas(): React.JSX.Element {
         </section>
       )}
 
-      <div className="mb-3 flex gap-2">
+      <div className="mb-4 flex gap-2">
         <Selecao aria-label="Status" className="w-48" value={status} onChange={(e) => setStatus(e.target.value as FiltroStatus)}>
           <option value="todas">Todos os status</option>
           <option value="abertas">Em andamento</option>
@@ -84,14 +89,14 @@ export function MinhasVendas(): React.JSX.Element {
       </div>
 
       {vendas.isError && <p className="text-erro">{mensagemErro(vendas.error)}</p>}
-      <div className="border border-linha bg-superficie">
+      <div className="cartao overflow-hidden">
         {vendas.data?.map((d) => (
           <div
             key={d.id}
-            className="relative grid h-12 grid-cols-[96px_92px_minmax(0,1.2fr)_minmax(0,1fr)_104px_40px_140px_80px] items-center gap-3 border-b border-linha pr-4 pl-5 text-[13px] last:border-0"
+            className="relative grid h-14 grid-cols-[96px_92px_minmax(0,1.2fr)_minmax(0,1fr)_104px_40px_140px_80px] items-center gap-3 border-b border-linha pr-5 pl-6 text-[13px] transition-colors last:border-0 hover:bg-nevoa/60"
           >
             <span aria-hidden className={cn('absolute inset-y-0 left-0 w-[3px]', COR_TRILHO[d.status])} />
-            <span className="numeros font-medium">{CODIGO_DEMANDA(d.codigo)}</span>
+            <span className="numeros font-semibold text-vw">{CODIGO_DEMANDA(d.codigo)}</span>
             <Placa placa={d.placa} />
             <span className="flex min-w-0 items-baseline gap-2">
               <span className="truncate">
@@ -100,14 +105,14 @@ export function MinhasVendas(): React.JSX.Element {
               <SeloPrazo dataLiberacao={d.data_liberacao} status={d.status} agora={agora} />
             </span>
             <span className="truncate text-grafite">{d.lojista?.razao_social}</span>
-            <span className="numeros text-right">{formatarBRL(d.valor_venda)}</span>
+            <span className="numeros text-right font-semibold text-vw">{formatarBRL(d.valor_venda)}</span>
             <span className="numeros text-grafite" title={d.loja ? `${d.loja.codigo} ${d.loja.nome}` : undefined}>
               {d.loja?.codigo}
             </span>
             <span className="flex items-center gap-2">
               <Status status={d.status} />
               {d.status === 'nova' && d.responsavel_id === null && (
-                <Link to={`/app/vendas/${d.id}/corrigir`} className="text-azul-placa hover:underline">
+                <Link to={`/app/vendas/${d.id}/corrigir`} className="font-semibold text-vw-acao hover:underline">
                   Editar
                 </Link>
               )}
@@ -118,9 +123,9 @@ export function MinhasVendas(): React.JSX.Element {
           </div>
         ))}
         {vendas.data?.length === 0 && (
-          <p className="px-4 py-8 text-center text-grafite">
+          <p className="px-4 py-12 text-center text-suave">
             Nenhuma venda nesse filtro.{' '}
-            <Link to="/app/vendas/nova" className="text-azul-placa hover:underline">
+            <Link to="/app/vendas/nova" className="font-semibold text-vw-acao hover:underline">
               Registrar venda
             </Link>
           </p>

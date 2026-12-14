@@ -18,12 +18,17 @@ export function AvisoAtualizacao(): React.JSX.Element | null {
   const estado = useEstadoAtualizacao()
   if (estado?.tipo !== 'pronta') return null
   return (
-    <div role="status" className="flex items-center gap-3 border-b border-azul-placa/20 bg-superficie-selecionada px-4 py-2 text-[13px]">
-      <Sparkles className="size-4 text-azul-placa" aria-hidden />
+    <div role="status" className="flex items-center gap-3 bg-vw px-5 py-2.5 text-[13px] text-white">
+      <Sparkles className="size-4 text-vw-claro" aria-hidden />
       <span>
-        A versão <span className="numeros font-medium">{estado.versao}</span> já foi baixada. Reinicie quando puder; leva poucos segundos.
+        A versão <span className="numeros font-medium">{estado.versao}</span> já foi baixada.
+        Reinicie quando puder; leva poucos segundos.
       </span>
-      <Button tamanho="sm" className="ml-auto" onClick={() => void window.esteira.atualizacao.reiniciar()}>
+      <Button
+        tamanho="sm"
+        className="ml-auto bg-white text-vw hover:bg-nevoa"
+        onClick={() => void window.esteira.atualizacao.reiniciar()}
+      >
         Reiniciar para atualizar
       </Button>
     </div>
@@ -37,16 +42,26 @@ export function Novidades(): React.JSX.Element | null {
   }, [])
   if (novidades.length === 0) return null
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-tinta/30 p-6" role="dialog" aria-modal="true" aria-labelledby="titulo-novidades">
-      <div className="animate-surgir w-full max-w-md border border-linha bg-superficie p-6">
-        <h2 id="titulo-novidades" className="mb-4 text-[17px] font-semibold">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-vw/40 p-6"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="titulo-novidades"
+    >
+      <div className="cartao animate-surgir w-full max-w-md p-7 shadow-[0_24px_60px_-20px_rgba(0,30,80,0.45)]">
+        <span className="grid size-11 place-items-center rounded-full bg-nevoa text-vw-acao">
+          <Sparkles className="size-5" aria-hidden />
+        </span>
+        <h2 id="titulo-novidades" className="mt-4 mb-4 text-[20px] font-semibold text-vw">
           O app foi atualizado
         </h2>
         <div className="flex max-h-80 flex-col gap-4 overflow-auto">
           {novidades.map((n) => (
             <section key={n.versao}>
-              <h3 className="numeros mb-1 text-[13px] font-medium text-grafite">Versão {n.versao}</h3>
-              <ul className="list-disc pl-5">
+              <h3 className="numeros mb-1.5 text-[11px] font-semibold tracking-wider text-suave uppercase">
+                Versão {n.versao}
+              </h3>
+              <ul className="list-disc pl-5 marker:text-vw-acao">
                 {n.itens.map((i) => (
                   <li key={i}>{i}</li>
                 ))}

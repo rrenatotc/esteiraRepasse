@@ -67,7 +67,7 @@ function Linha({
     ? { base: 'repasse' as const, caminho: ultimo.arquivo }
     : (item.naRede ?? null)
   return (
-    <li className="flex items-center gap-2 py-1 text-[13px]">
+    <li className="flex items-center gap-2 py-1.5 text-[13px] text-vw">
       {tem ? (
         <Check className="size-3.5 shrink-0 text-status-faturada" aria-hidden />
       ) : (
@@ -85,7 +85,7 @@ function Linha({
       {!tem && <span className="text-grafite">falta</span>}
       {arquivo && podeEditar && (
         <button
-          className="text-azul-placa hover:underline"
+          className="font-semibold text-vw-acao hover:underline"
           onClick={() => onAbrir(arquivo.base, arquivo.caminho)}
         >
           Abrir
@@ -93,7 +93,7 @@ function Linha({
       )}
       {podeEditar && (
         <button
-          className="flex items-center gap-1 text-grafite hover:text-tinta disabled:opacity-50"
+          className="flex size-7 items-center justify-center rounded-full text-suave transition-colors hover:bg-white hover:text-vw-acao disabled:opacity-50"
           onClick={() => onAnexar(item.tipo)}
           disabled={ocupado}
           title={`Anexar ${ROTULO_DOCUMENTO[item.tipo].toLowerCase()}`}
@@ -130,7 +130,7 @@ function PastaLojista({ processo }: { processo: Processo }): React.JSX.Element |
       <span className="shrink-0 text-grafite">Pasta do lojista na rede:</span>
       <Selecao
         aria-label="Pasta do lojista na rede"
-        className="h-8"
+        className="h-9"
         value=""
         disabled={ligar.isPending}
         onChange={(e) => e.target.value && ligar.mutate(e.target.value)}
@@ -269,10 +269,10 @@ export function PastaDoCarro({
   return (
     <section
       aria-label="Pasta do carro"
-      className="mt-4 flex flex-col gap-2 border border-linha bg-papel p-3"
+      className="mt-4 flex flex-col gap-2 rounded-2xl bg-nevoa p-4"
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="text-[13px] font-medium">Pasta do carro</p>
+        <p className="text-[13px] font-semibold text-vw">Pasta do carro</p>
         {podeEditar && (
           <Button
             variante="fantasma"
@@ -310,7 +310,7 @@ export function PastaDoCarro({
         <div className="flex flex-col gap-2 border-t border-linha pt-2">
           <p className="text-[13px]">
             <span className="text-grafite">Etapa: </span>
-            <span className="font-medium">{rotuloEtapa(etapa, tipo)}</span>
+            <span className="font-semibold text-vw">{rotuloEtapa(etapa, tipo)}</span>
             {etapa !== 'entregue' && (
               <span className="text-grafite"> · com {comQuem(etapa, tipo).toLowerCase()}</span>
             )}
@@ -322,7 +322,7 @@ export function PastaDoCarro({
             )}
           </p>
           {p.observacao_documento && (
-            <p className="bg-[#fff3d6] px-2 py-1 text-[13px] text-[#8a6500]">
+            <p className="rounded-lg bg-atencao-fundo px-2.5 py-1.5 text-[13px] font-medium text-atencao">
               Observação: {p.observacao_documento}
             </p>
           )}
@@ -378,7 +378,7 @@ export function PastaDoCarro({
                 autoFocus
                 aria-label="Motivo para voltar a etapa"
                 placeholder={`Por que voltar para "${INFO_ETAPA[anterior].rotulo}"?`}
-                className="h-8 min-w-0 flex-1 rounded-sm border border-linha bg-superficie px-2 text-[13px]"
+                className="h-9 min-w-0 flex-1 rounded-xl border border-linha bg-white px-3 text-[13px] text-vw outline-none transition-[border-color,box-shadow] focus:border-vw-acao focus:ring-4 focus:ring-vw-acao/15"
                 value={motivo}
                 onChange={(e) => setMotivo(e.target.value)}
                 maxLength={300}
