@@ -101,7 +101,7 @@ export function Layout(): React.JSX.Element {
             </div>
           )}
         </div>
-        <ul className={cn('flex flex-1 flex-col gap-0.5 overflow-y-auto', recolhida ? 'px-2' : 'px-3')}>
+        <ul className={cn('flex flex-1 flex-col gap-0.5 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden', recolhida ? 'px-2' : 'px-3')}>
           {itens.map(({ rota, rotulo, icone: Icone }) => {
             const contador =
               rota === '/app/mesa' ? pendentes : rota === '/app/fila' ? novas : rota === '/app/documentos' ? paraRevisar : rota === '/app/whatsapp' ? naoLidas : 0
