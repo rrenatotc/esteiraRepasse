@@ -51,8 +51,8 @@ function Linha({ d, selecionada, agora, onClick }: { d: DemandaFila; selecionada
       <span aria-hidden className={cn('absolute inset-y-3 left-1.5 w-[3px] rounded-full', COR_TRILHO[d.status])} />
       <span className="numeros font-semibold">{CODIGO_DEMANDA(d.codigo)}</span>
       <Placa placa={d.placa} />
-      <span className="flex min-w-0 items-baseline gap-2">
-        <span className="truncate font-medium">
+      <span className="flex min-w-0 items-baseline gap-2 overflow-hidden">
+        <span className="min-w-0 truncate font-medium">
           {v.marca} {v.modelo}
         </span>
         <SeloPrazo dataLiberacao={d.data_liberacao} status={d.status} agora={agora} />
@@ -64,13 +64,13 @@ function Linha({ d, selecionada, agora, onClick }: { d: DemandaFila; selecionada
         ) : (
           d.status === 'faturada' &&
           d.etapa_documento && (
-            <span className="text-[12px] whitespace-nowrap text-grafite" title={rotuloEtapa(d.etapa_documento, d.documento_veiculo)}>
+            <span className="min-w-0 truncate text-[12px] text-grafite" title={rotuloEtapa(d.etapa_documento, d.documento_veiculo)}>
               com {comQuem(d.etapa_documento, d.documento_veiculo).toLowerCase()}
             </span>
           )
         )}
         {d.observacao_documento && (
-          <span className="truncate text-[12px] font-medium text-atencao" title={d.observacao_documento}>
+          <span className="min-w-0 truncate text-[12px] font-medium text-atencao" title={d.observacao_documento}>
             ⚠ {d.observacao_documento}
           </span>
         )}

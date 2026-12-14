@@ -176,6 +176,7 @@ async function logar(p: Page): Promise<void> {
   const urlSupabase = process.env.VITE_SUPABASE_URL ?? (await import('node:fs')).readFileSync('.env', 'utf8').match(/VITE_SUPABASE_URL=(\S+)/)?.[1] ?? ''
   const refProjeto = new URL(urlSupabase).hostname.split('.')[0]
   await p.evaluate(([k, v]) => window.esteira.sessao.salvar(k, v), [`sb-${refProjeto}-auth-token`, JSON.stringify(SESSAO)] as const)
+  if (process.env.RECOLHIDA) await p.evaluate(() => localStorage.setItem('barra-recolhida', '1'))
 }
 
 const telas = (process.env.TELAS ?? '').split(',').filter(Boolean)
