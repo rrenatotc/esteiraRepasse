@@ -463,3 +463,48 @@ describe('empresas e modelos', () => {
     }
   })
 })
+
+describe('documento antes da NF', () => {
+  const preDoc = (tx: Transaction, id: string, tipo: string | null): Promise<unknown> =>
+    tx.query(`select public.registrar_pre_documento($1, $2::public.documento_veiculo)`, [id, tipo])
+
+  it('com a proposta emitida, marca o acordo; ao faturar já começa em Aguardando', async () => {
+    const id = await vender('PRE1A11')
+    await como(db, { uid: repasse }, (tx) => registrar(tx, id, 'proposta', 'PRE-1', '2026-12-10'))
+    expect((await demanda(id)).status).toBe('proposta_emitida')
+    await como(db, { uid: repasse }, (tx) => preDoc(tx, id, 'dut_verde'))
+    const marcada = await demanda(id)
+    expect(marcada.documento_veiculo).toBe('dut_verde')
+    expect(marcada.etapa_documento).toBeNull()
+
+    await como(db, { uid: repasse }, (tx) => registrar(tx, id, 'nota_fiscal', 'NF-PRE-1', '2026-12-11'))
+    const d = await demanda(id)
+    expect(d.status).toBe('faturada')
+    expect(d.etapa_documento).toBe('aguardando')
+    const { rows } = await db.query<{ para_etapa: string; comentario: string | null }>(
+      `select para_etapa, comentario from public.demanda_etapas where demanda_id = $1 order by created_at, para_etapa`,
+      [id]
+    )
+    expect(rows.map((r) => r.para_etapa)).toEqual(['a_preparar', 'aguardando'])
+    expect(rows[1].comentario).toBe('Acordo feito antes da NF')
+  })
+
+  it('sem marcação, faturar continua em A preparar; desmarcar volta ao normal', async () => {
+    const id = await vender('PRE2B22')
+    await como(db, { uid: repasse }, async (tx) => {
+      await registrar(tx, id, 'proposta', 'PRE-2', '2026-12-10')
+      await preDoc(tx, id, 'digital')
+      await preDoc(tx, id, null)
+      await registrar(tx, id, 'nota_fiscal', 'NF-PRE-2', '2026-12-11')
+    })
+    expect((await demanda(id)).etapa_documento).toBe('a_preparar')
+  })
+
+  it('vendedor não marca; venda já faturada é recusada', async () => {
+    const id = await vender('PRE3C33')
+    await como(db, { uid: repasse }, (tx) => registrar(tx, id, 'proposta', 'PRE-3', '2026-12-10'))
+    await expect(como(db, { uid: vendedor }, (tx) => preDoc(tx, id, 'digital'))).rejects.toThrow(/Apenas o repasse/)
+    await como(db, { uid: repasse }, (tx) => registrar(tx, id, 'nota_fiscal', 'NF-PRE-3', '2026-12-11'))
+    await expect(como(db, { uid: repasse }, (tx) => preDoc(tx, id, 'digital'))).rejects.toThrow(/já foi faturada/)
+  })
+})

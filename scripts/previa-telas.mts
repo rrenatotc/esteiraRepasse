@@ -59,7 +59,7 @@ const DEMANDAS = CARROS.map(([placa, marca, modelo, af, am, cor, km, valor], i) 
   veiculo_snapshot: { marca, modelo, ano_fabricacao: af, ano_modelo: am, cor, km, origem: 'estoque' },
   numero_proposta: i > 2 ? `PR-${20450 + i}` : null, data_emissao_proposta: i > 2 ? h(20) : null,
   numero_nf: i > 4 ? `${88120 + i}` : null, data_emissao_nf: i > 4 ? h(10) : null, data_liberacao: null,
-  etapa_documento: i > 4 ? 'procuracao_enviada' : 'a_preparar', etapa_desde: h(8), motivo_ultimo: i === 4 ? 'Falta comprovante de endereço do lojista.' : null,
+  etapa_documento: i > 4 ? 'procuracao_enviada' : 'a_preparar', pre_documento: i === 3 ? 'dut_verde' : null, pre_documento_em: i === 3 ? h(20) : null, etapa_desde: h(8), motivo_ultimo: i === 4 ? 'Falta comprovante de endereço do lojista.' : null,
   observacao: null, observacao_autor: null, observacao_em: null, observacao_documento: null, pasta: null,
   lojista: LOJISTAS[i % 4], loja: LOJAS[i % 12], vendedor: { nome: i % 2 ? 'Diego Martins' : 'Carla Souza' },
   responsavel: i > 1 ? { nome: 'Renato Tavares' } : null,
@@ -208,6 +208,10 @@ for (const [nome, rota] of TODAS.filter(([n]) => !telas.length || telas.includes
   await janela.evaluate((r) => (location.hash = r), rota)
   await janela.reload()
   await janela.waitForTimeout(2600) // abertura (1,8 s) + dados
+  if (process.env.CLICAR) {
+    await janela.getByText(process.env.CLICAR).first().click()
+    await janela.waitForTimeout(800)
+  }
   await janela.screenshot({ path: join(saida, `${papelAtual}-${nome}.png`) })
 }
 

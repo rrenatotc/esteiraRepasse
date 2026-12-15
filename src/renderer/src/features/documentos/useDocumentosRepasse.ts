@@ -10,7 +10,8 @@ import { motivoDefinitivo, processarArquivo } from './api'
 export const CHAVES_DOCUMENTOS = {
   status: ['documentos', 'status'] as const,
   revisar: ['documentos', 'revisar'] as const,
-  processos: ['documentos', 'processos'] as const
+  processos: ['documentos', 'processos'] as const,
+  antesDaNf: ['documentos', 'antes-da-nf'] as const
 }
 
 /**

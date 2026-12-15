@@ -48,6 +48,25 @@ export async function buscarProcesso(id: string): Promise<Processo> {
   return data as unknown as Processo
 }
 
+/** Vendas com proposta e ainda sem NF: a documentação já pode adiantar o acordo/requerimento. */
+export async function listarAntesDaNf(): Promise<Processo[]> {
+  const { data, error } = await supabase
+    .from('demandas')
+    .select(SELECT_PROCESSO)
+    .in('status', ['em_proposta', 'proposta_emitida'])
+    .is('etapa_documento', null)
+    .order('created_at', { ascending: true })
+    .limit(500)
+  if (error) throw error
+  return data as unknown as Processo[]
+}
+
+/** Marca (ou desmarca, com null) o acordo/requerimento feito antes da NF. */
+export async function registrarPreDocumento(id: string, tipo: DocumentoVeiculo | null): Promise<void> {
+  const { error } = await supabase.rpc('registrar_pre_documento', { p_demanda: id, p_tipo: tipo })
+  if (error) throw error
+}
+
 /** Demandas já faturadas que ainda não foram entregues (a aba Documentos). */
 export async function listarProcessos(): Promise<Processo[]> {
   const { data, error } = await supabase

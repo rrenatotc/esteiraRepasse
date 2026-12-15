@@ -229,6 +229,9 @@ export type Database = {
           observacao: string | null
           observacao_autor: string | null
           observacao_documento: string | null
+          pre_documento: Database["public"]["Enums"]["documento_veiculo"] | null
+          pre_documento_em: string | null
+          pre_documento_por: string | null
           observacao_em: string | null
           pasta: string | null
           placa: string
@@ -265,6 +268,9 @@ export type Database = {
           observacao?: string | null
           observacao_autor?: string | null
           observacao_documento?: string | null
+          pre_documento?: Database["public"]["Enums"]["documento_veiculo"] | null
+          pre_documento_em?: string | null
+          pre_documento_por?: string | null
           observacao_em?: string | null
           pasta?: string | null
           placa: string
@@ -300,6 +306,9 @@ export type Database = {
           observacao?: string | null
           observacao_autor?: string | null
           observacao_documento?: string | null
+          pre_documento?: Database["public"]["Enums"]["documento_veiculo"] | null
+          pre_documento_em?: string | null
+          pre_documento_por?: string | null
           observacao_em?: string | null
           pasta?: string | null
           placa?: string
@@ -1242,6 +1251,9 @@ export type Database = {
           observacao: string | null
           observacao_autor: string | null
           observacao_documento: string | null
+          pre_documento: Database["public"]["Enums"]["documento_veiculo"] | null
+          pre_documento_em: string | null
+          pre_documento_por: string | null
           observacao_em: string | null
           pasta: string | null
           placa: string
@@ -1328,6 +1340,9 @@ export type Database = {
           observacao: string | null
           observacao_autor: string | null
           observacao_documento: string | null
+          pre_documento: Database["public"]["Enums"]["documento_veiculo"] | null
+          pre_documento_em: string | null
+          pre_documento_por: string | null
           observacao_em: string | null
           pasta: string | null
           placa: string
@@ -1375,6 +1390,9 @@ export type Database = {
           observacao: string | null
           observacao_autor: string | null
           observacao_documento: string | null
+          pre_documento: Database["public"]["Enums"]["documento_veiculo"] | null
+          pre_documento_em: string | null
+          pre_documento_por: string | null
           observacao_em: string | null
           pasta: string | null
           placa: string
@@ -1502,6 +1520,9 @@ export type Database = {
           observacao: string | null
           observacao_autor: string | null
           observacao_documento: string | null
+          pre_documento: Database["public"]["Enums"]["documento_veiculo"] | null
+          pre_documento_em: string | null
+          pre_documento_por: string | null
           observacao_em: string | null
           pasta: string | null
           placa: string
@@ -1576,6 +1597,9 @@ export type Database = {
           observacao: string | null
           observacao_autor: string | null
           observacao_documento: string | null
+          pre_documento: Database["public"]["Enums"]["documento_veiculo"] | null
+          pre_documento_em: string | null
+          pre_documento_por: string | null
           observacao_em: string | null
           pasta: string | null
           placa: string
@@ -2024,6 +2048,13 @@ export type Database = {
         Args: { p_chave_hash: string; p_ip_hash: string; p_placa_busca: string }
         Returns: boolean
       }
+      registrar_pre_documento: {
+        Args: {
+          p_demanda: string
+          p_tipo: Database["public"]["Enums"]["documento_veiculo"] | null
+        }
+        Returns: Database["public"]["Tables"]["demandas"]["Row"]
+      }
       registrar_documento: {
         Args: {
           p_arquivo?: string
@@ -2086,6 +2117,9 @@ export type Database = {
           observacao: string | null
           observacao_autor: string | null
           observacao_documento: string | null
+          pre_documento: Database["public"]["Enums"]["documento_veiculo"] | null
+          pre_documento_em: string | null
+          pre_documento_por: string | null
           observacao_em: string | null
           pasta: string | null
           placa: string

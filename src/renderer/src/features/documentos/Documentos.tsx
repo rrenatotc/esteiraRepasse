@@ -43,6 +43,7 @@ import {
   processarArquivo,
   type Processo
 } from './api'
+import { AntesDaNf, filtrarAntesDaNf, useAntesDaNf } from './AntesDaNf'
 import { GerarDocumento } from './GerarDocumento'
 import { CHAVES_DOCUMENTOS } from './useDocumentosRepasse'
 
@@ -489,7 +490,8 @@ export function Documentos(): React.JSX.Element {
     refetchInterval: 60_000
   })
 
-  const [aba, setAba] = useState<EtapaDocumento | 'todos'>('todos')
+  const antesDaNf = useAntesDaNf()
+  const [aba, setAba] = useState<EtapaDocumento | 'todos' | 'antes_nf'>('todos')
   const [cor, setCor] = useState<CorPrazo | null>(null)
   const [loja, setLoja] = useState('')
   const [busca, setBusca] = useState('')
@@ -542,8 +544,13 @@ export function Documentos(): React.JSX.Element {
   }, [processos.data])
 
   const lojas = useMemo(
-    () => [...new Set(linhas.map((l) => l.p.loja?.codigo).filter((c): c is string => !!c))].sort(),
-    [linhas]
+    () =>
+      [
+        ...new Set(
+          [...linhas.map((l) => l.p), ...(antesDaNf.data ?? [])].map((p) => p.loja?.codigo).filter((c): c is string => !!c)
+        )
+      ].sort(),
+    [linhas, antesDaNf.data]
   )
   const termo = busca.trim().toLowerCase()
   // Placa com ou sem traço/espaço, no formato antigo ou Mercosul (IWZ5887 = IWZ5I87).
@@ -560,6 +567,7 @@ export function Documentos(): React.JSX.Element {
         l.veiculo.toLowerCase().includes(termo))
   )
   const daAba = daBusca.filter((l) => aba === 'todos' || l.etapa === aba)
+  const antesFiltrada = filtrarAntesDaNf(antesDaNf.data ?? [], busca, loja)
   const visiveis = daAba.filter((l) => !cor || l.cor === cor)
   const contaCor = (c: CorPrazo): number => daAba.filter((l) => l.cor === c).length
 
@@ -612,6 +620,26 @@ export function Documentos(): React.JSX.Element {
         </div>
         <div className="flex items-center gap-4">
           <nav className="flex gap-1 rounded-full bg-nevoa p-1" aria-label="Etapas">
+            <button
+              aria-pressed={aba === 'antes_nf'}
+              onClick={() => setAba('antes_nf')}
+              title="Vendas com proposta, ainda sem nota fiscal"
+              className={cn(
+                'flex h-8 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium transition-colors',
+                aba === 'antes_nf' ? 'bg-white text-vw shadow-[0_1px_3px_rgba(0,30,80,0.15)]' : 'text-suave hover:text-vw'
+              )}
+            >
+              Antes da NF{' '}
+              <span
+                className={cn(
+                  'numeros rounded-full px-1.5 text-[11px] font-semibold',
+                  aba === 'antes_nf' ? 'bg-vw-acao text-white' : 'bg-white/70'
+                )}
+              >
+                {antesFiltrada.length}
+              </span>
+            </button>
+            <span aria-hidden className="mx-1 my-1.5 w-px bg-linha" />
             {(['todos', ...ABAS] as const).map((e) => {
               const n = e === 'todos' ? daBusca.length : daBusca.filter((l) => l.etapa === e).length
               return (
@@ -704,7 +732,14 @@ export function Documentos(): React.JSX.Element {
           </details>
         )}
 
-        {visiveis.length === 0 ? (
+        {aba === 'antes_nf' ? (
+          <AntesDaNf
+            lista={antesFiltrada}
+            carregando={antesDaNf.isLoading}
+            podeEditar={ehRepasse}
+            onAcordo={(p) => setGerar({ p, chave: 'acordo' })}
+          />
+        ) : visiveis.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-linha bg-white px-4 py-16 text-center text-[14px] text-suave">
             {processos.isLoading ? 'Carregando…' : 'Nenhum processo com esses filtros.'}
           </p>
