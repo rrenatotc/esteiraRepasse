@@ -21,6 +21,8 @@ files:
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
   # Saídas de builds anteriores e de testes: sem isso entram no app.asar.
   - '!{dist,dist-*,release-*,test-results,playwright-report}/**'
+  - '!previa-telas/**'
+  - '!*.tsbuildinfo'
 asarUnpack:
   - resources/**
 win:
