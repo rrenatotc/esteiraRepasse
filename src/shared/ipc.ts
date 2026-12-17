@@ -187,6 +187,14 @@ export const documentosPastaLojistaSchema = z.object({
   pasta: caminhoRelativoSchema.nullable()
 })
 
+/** Consulta da placa no Bravos para um pedido de linkagem. */
+export const bravosConsultaSchema = z.object({
+  cliente: z.number().int().min(1).max(9_999_999_999),
+  placa: z.string().regex(/^[A-Za-z]{3}-?\d[A-Za-z0-9]\d{2}$/),
+  empresa: z.number().int().min(1).max(999)
+})
+export const bravosSenhaSchema = z.string().min(1).max(128)
+
 export const urlExternaSchema = z
   .string()
   .url()

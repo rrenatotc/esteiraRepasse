@@ -106,6 +106,72 @@ function PastaBravos({ pasta }: { pasta: string | null }): React.JSX.Element {
   )
 }
 
+/** Senha do Oracle do Bravos neste PC (só leitura das avaliações na Linkagem). */
+function SenhaBravos(): React.JSX.Element {
+  const queryClient = useQueryClient()
+  const [senha, setSenha] = useState('')
+  const status = useQuery({
+    queryKey: ['linkagem', 'bravos'],
+    queryFn: () => window.esteira.bravos.status()
+  })
+  const salvar = useMutation({
+    mutationFn: () => window.esteira.bravos.salvarSenha(senha),
+    onSuccess: (s) => {
+      setSenha('')
+      queryClient.setQueryData(['linkagem', 'bravos'], s)
+    }
+  })
+  const testar = useMutation({
+    mutationFn: () => window.esteira.bravos.testar(),
+    onSuccess: (s) => queryClient.setQueryData(['linkagem', 'bravos'], s)
+  })
+  const s = status.data
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="text-[13px]">
+        {!s
+          ? 'Verificando…'
+          : !s.configurado
+            ? 'Sem senha neste computador: a Linkagem não consegue consultar o Bravos.'
+            : s.erro
+              ? s.erro
+              : 'Conectado. A Linkagem consulta as avaliações direto no Bravos.'}
+      </p>
+      <form
+        className="flex items-center gap-3"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (senha) salvar.mutate()
+        }}
+      >
+        <input
+          type="password"
+          autoComplete="off"
+          value={senha}
+          onChange={(e) => setSenha(e.target.value)}
+          placeholder={
+            s?.configurado ? 'Trocar a senha do usuário REPASSE' : 'Senha do usuário REPASSE'
+          }
+          className="min-w-0 flex-1 rounded-xl border border-linha bg-white px-3.5 py-2.5 text-[13px]"
+        />
+        <Button type="submit" disabled={!senha || salvar.isPending}>
+          Salvar e testar
+        </Button>
+        {s?.configurado && (
+          <Button
+            type="button"
+            variante="secundario"
+            onClick={() => testar.mutate()}
+            disabled={testar.isPending}
+          >
+            Testar
+          </Button>
+        )}
+      </form>
+    </div>
+  )
+}
+
 function SobreVersao({ versao }: { versao: string | undefined }): React.JSX.Element {
   const estado = useEstadoAtualizacao()
   const procurar = useMutation({ mutationFn: () => window.esteira.atualizacao.procurar() })
@@ -249,6 +315,13 @@ export function Configuracoes(): React.JSX.Element {
           </Secao>
         </>
       )}
+
+      <Secao
+        titulo="Bravos"
+        descricao="Usada pela Linkagem para ler as avaliações. Fica guardada cifrada só neste computador."
+      >
+        <SenhaBravos />
+      </Secao>
 
       <Secao titulo="Sobre">
         <SobreVersao versao={info.data?.versao} />

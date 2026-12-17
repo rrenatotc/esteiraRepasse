@@ -63,6 +63,34 @@ export interface StatusPonte {
   mensagem: string | null
 }
 
+/** Consulta da placa feita pelo próprio app, direto no Oracle (main/bravos). */
+export interface PedidoConsultaBravos {
+  cliente: number
+  placa: string
+  empresa: number
+}
+
+export type ResultadoConsultaBravos =
+  | {
+      ok: true
+      origem: Record<string, unknown>
+      origemEmpresa: number
+      origemAvaliacao: number
+      valor: number
+      validade: string
+      avisos: string[]
+      jaLinkada: number | null
+    }
+  /** falhaConexao: o Bravos não respondeu; o pedido fica em "consultando". */
+  | { ok: false; motivo: string; falhaConexao?: boolean }
+
+export interface StatusBravos {
+  /** Senha do Oracle guardada neste PC. */
+  configurado: boolean
+  /** Último erro de conexão, ou null se a última tentativa deu certo. */
+  erro: string | null
+}
+
 export const ROTULO_STATUS_LINKAGEM: Record<StatusLinkagem, string> = {
   consultando: 'Consultando Bravos',
   aguardando_aprovacao: 'Aguardando aprovação',

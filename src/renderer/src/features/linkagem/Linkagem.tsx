@@ -2,7 +2,7 @@
 import { useState } from 'react'
 import type { Linkagem as TLinkagem } from '@shared/linkagem'
 import { Pagina } from '@renderer/components/Pagina'
-import { Aviso, ChipPonte, Segmentos } from './componentes'
+import { Aviso, ChipBravos, Segmentos } from './componentes'
 import { MinhasLinkagens } from './MinhasLinkagens'
 import { NovaLinkagem } from './NovaLinkagem'
 import { useLinkagens } from './useLinkagem'
@@ -22,7 +22,7 @@ export function Linkagem(): React.JSX.Element {
     <Pagina
       titulo="Linkagem"
       descricao="Leve a avaliação de um cliente para outra loja no Bravos."
-      acoes={<ChipPonte ok={dados.ponteOk} />}
+      acoes={<ChipBravos status={dados.bravos} />}
     >
       <div className="mb-8 flex justify-center">
         <Segmentos<Aba>

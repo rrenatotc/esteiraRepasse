@@ -7,6 +7,7 @@ import {
   type Linkagem,
   type LojaLinkagem,
   type OrigemAvaliacao,
+  type ResultadoConsultaBravos,
   type StatusPonte
 } from '@shared/linkagem'
 import { supabase } from '@renderer/lib/supabase'
@@ -39,6 +40,7 @@ export const CHAVES_LINKAGEM = {
     ['linkagem', 'lista', escopo, uid ?? null] as const,
   pendentes: ['linkagem', 'pendentes'] as const,
   ponte: ['linkagem', 'ponte'] as const,
+  bravos: ['linkagem', 'bravos'] as const,
   lojas: ['linkagem', 'lojas'] as const,
   aprovador: (uid?: string) => ['linkagem', 'aprovador', uid ?? null] as const
 }
@@ -137,4 +139,28 @@ export async function statusPonte(): Promise<StatusPonte | null> {
     .maybeSingle()
   if (error) throw traduzirErroLinkagem(error)
   return data
+}
+
+/** Resultado da consulta feita pelo app no Bravos (Oracle) para um pedido em "consultando". */
+export async function registrarConsulta(
+  id: number,
+  r: Exclude<ResultadoConsultaBravos, { falhaConexao: true }>
+): Promise<void> {
+  const { error } = await supabase.rpc(
+    'registrar_consulta_linkagem',
+    r.ok
+      ? {
+          p_id: id,
+          p_ok: true,
+          p_origem: r.origem as never,
+          p_origem_empresa: r.origemEmpresa,
+          p_origem_avaliacao: r.origemAvaliacao,
+          p_valor: r.valor,
+          p_validade: r.validade,
+          p_avisos: r.avisos,
+          p_ja_linkada: r.jaLinkada ?? undefined
+        }
+      : { p_id: id, p_ok: false, p_motivo: r.motivo }
+  )
+  if (error) throw traduzirErroLinkagem(error)
 }

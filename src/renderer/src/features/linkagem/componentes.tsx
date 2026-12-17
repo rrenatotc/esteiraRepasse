@@ -5,6 +5,7 @@ import {
   ROTULO_STATUS_LINKAGEM,
   valorDeDigitos,
   type Linkagem,
+  type StatusBravos,
   type StatusLinkagem
 } from '@shared/linkagem'
 import { cn } from '@renderer/lib/utils'
@@ -115,19 +116,40 @@ export function Veiculo({ linkagem: l }: { linkagem: Linkagem }): React.JSX.Elem
   )
 }
 
-/** Estado da ponte com o Bravos, para o cabeçalho das telas da linkagem. */
+/** Leitura do Bravos neste PC, para o cabeçalho das telas da linkagem. */
+export function ChipBravos({ status }: { status: StatusBravos | null }): React.JSX.Element {
+  const ok = !!status?.configurado && !status.erro
+  const texto = !status
+    ? 'Verificando o Bravos…'
+    : !status.configurado
+      ? 'Bravos sem senha neste PC — configure em Ajustes'
+      : status.erro
+        ? 'Bravos fora do ar — os pedidos ficam na fila'
+        : 'Bravos conectado'
+  return (
+    <span
+      className="inline-flex h-9 items-center gap-2 rounded-full border border-linha bg-white px-3.5 text-[13px] font-medium text-suave"
+      title={status?.erro ?? texto}
+    >
+      <span className={cn('h-2 w-2 rounded-full', ok ? 'bg-ok' : 'bg-atencao')} aria-hidden />
+      {texto}
+    </span>
+  )
+}
+
+/** Estado da ponte com o Bravos (gravação). */
 export function ChipPonte({ ok }: { ok: boolean }): React.JSX.Element {
   return (
     <span
       className="inline-flex h-9 items-center gap-2 rounded-full border border-linha bg-white px-3.5 text-[13px] font-medium text-suave"
       title={
         ok
-          ? 'A ponte com o Bravos está ativa.'
-          : 'A ponte com o Bravos não respondeu no último minuto.'
+          ? 'A ponte que grava as linkagens aprovadas no Bravos está ativa.'
+          : 'A ponte não respondeu no último minuto: as aprovadas esperam para gravar.'
       }
     >
       <span className={cn('h-2 w-2 rounded-full', ok ? 'bg-ok' : 'bg-atencao')} aria-hidden />
-      {ok ? 'Bravos conectado' : 'Ponte desligada — os pedidos ficam na fila'}
+      {ok ? 'Gravação ligada' : 'Gravação parada — aprovadas esperam'}
     </span>
   )
 }

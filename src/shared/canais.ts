@@ -50,5 +50,9 @@ export const CANAIS = {
   whatsappServidor: 'whatsapp:servidor',
   whatsappReconectar: 'whatsapp:reconectar',
   documentosSalvarEntrada: 'documentos:salvar-entrada',
-  eventoDocumentoLido: 'evento:documento-lido'
+  eventoDocumentoLido: 'evento:documento-lido',
+  bravosStatus: 'bravos:status',
+  bravosTestar: 'bravos:testar',
+  bravosSalvarSenha: 'bravos:salvar-senha',
+  bravosConsultar: 'bravos:consultar'
 } as const

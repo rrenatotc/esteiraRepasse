@@ -6,7 +6,7 @@ import { Pagina } from '@renderer/components/Pagina'
 import { Girando } from '@renderer/components/ui/button'
 import { CartaoAprovacao } from './CartaoAprovacao'
 import { CartaoConcluida } from './CartaoConcluida'
-import { Aviso, ChipPonte, Segmentos, Vazio } from './componentes'
+import { Aviso, ChipBravos, ChipPonte, Segmentos, Vazio } from './componentes'
 import { useEhAprovador, useLinkagens } from './useLinkagem'
 
 type Filtro = 'pendentes' | 'concluidas' | 'erro'
@@ -36,7 +36,12 @@ function MesaAvaliacao(): React.JSX.Element {
     <Pagina
       titulo="Mesa de avaliação"
       descricao="Confira o valor, ajuste se precisar e aprove. A gravação no Bravos é automática."
-      acoes={<ChipPonte ok={dados.ponteOk} />}
+      acoes={
+        <div className="flex items-center gap-2">
+          <ChipBravos status={dados.bravos} />
+          <ChipPonte ok={dados.ponteOk} />
+        </div>
+      }
     >
       <div className="mb-6">
         <Segmentos<Filtro>
@@ -71,8 +76,8 @@ function MesaAvaliacao(): React.JSX.Element {
                 <p className="flex items-center gap-2 pt-2 text-sm text-suave">
                   <Girando className="h-3.5 w-3.5" />
                   {naFila.length}{' '}
-                  {naFila.length === 1 ? 'pedido sendo processado' : 'pedidos sendo processados'}{' '}
-                  pela ponte do Bravos.
+                  {naFila.length === 1 ? 'pedido sendo processado' : 'pedidos sendo processados'} no
+                  Bravos (consulta neste PC, gravação pela ponte).
                 </p>
               )}
             </>

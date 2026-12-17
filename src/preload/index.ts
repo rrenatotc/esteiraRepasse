@@ -21,6 +21,11 @@ import type {
 } from '../shared/fipe'
 import type { Novidade } from '../shared/novidades'
 import type {
+  PedidoConsultaBravos,
+  ResultadoConsultaBravos,
+  StatusBravos
+} from '../shared/linkagem'
+import type {
   ArquivoDaPasta,
   ArquivoLido,
   ArquivoParaEnvio,
@@ -134,8 +139,7 @@ const api = {
       arquivo: string
       motivo: string
       origem?: 'entrada' | 'revisar'
-    }): Promise<void> =>
-      ipcRenderer.invoke(CANAIS.documentosRejeitar, p),
+    }): Promise<void> => ipcRenderer.invoke(CANAIS.documentosRejeitar, p),
     listar: (pasta: string): Promise<ArquivoDaPasta[]> =>
       ipcRenderer.invoke(CANAIS.documentosListar, pasta),
     abrir: (p: { base: BasePasta; caminho: string; criar?: boolean }): Promise<void> =>
@@ -175,6 +179,16 @@ const api = {
       ipcRenderer.on(CANAIS.eventoDocumentoLido, ouvinte)
       return () => ipcRenderer.off(CANAIS.eventoDocumentoLido, ouvinte)
     }
+  },
+  bravos: {
+    /** A senha do Oracle está guardada neste PC? Nunca devolve a senha. */
+    status: (): Promise<StatusBravos> => ipcRenderer.invoke(CANAIS.bravosStatus),
+    testar: (): Promise<StatusBravos> => ipcRenderer.invoke(CANAIS.bravosTestar),
+    salvarSenha: (senha: string): Promise<StatusBravos> =>
+      ipcRenderer.invoke(CANAIS.bravosSalvarSenha, senha),
+    /** Procura a placa no Bravos (só leitura). */
+    consultar: (p: PedidoConsultaBravos): Promise<ResultadoConsultaBravos> =>
+      ipcRenderer.invoke(CANAIS.bravosConsultar, p)
   },
   config: {
     ler: (): Promise<Config> => ipcRenderer.invoke(CANAIS.configLer),

@@ -12,6 +12,8 @@ interface Esquema extends Config {
   installId: string
   /** Sessão do Supabase por chave, cifrada com safeStorage (base64). */
   sessao: Record<string, string>
+  /** Senha do Oracle do Bravos, cifrada com safeStorage (base64). Só o main lê. */
+  bravosSenha: string | null
   /** Última versão cujas novidades o usuário já viu. */
   ultimaVersaoVista: string | null
 }
@@ -21,6 +23,7 @@ export const store = new Store<Esquema>({
   defaults: {
     installId: randomUUID(),
     sessao: {},
+    bravosSenha: null,
     ultimaVersaoVista: null,
     pastaRepasse: 'G:\\repasse\\ESTEIRA DO REPASSE',
     pastaLojistas: 'G:\\repasse\\documentos lojistas',

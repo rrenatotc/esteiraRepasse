@@ -2082,6 +2082,53 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      registrar_consulta_linkagem: {
+        Args: {
+          p_avisos?: string[]
+          p_id: number
+          p_ja_linkada?: number
+          p_motivo?: string
+          p_ok: boolean
+          p_origem?: Json
+          p_origem_avaliacao?: number
+          p_origem_empresa?: number
+          p_validade?: string
+          p_valor?: number
+        }
+        Returns: {
+          aprovado_em: string | null
+          aprovado_por: string | null
+          avaliacao_bravos: number | null
+          avisos: string[]
+          cliente: number
+          created_at: string
+          decidido_por: string | null
+          empresa: number
+          gravado_em: string | null
+          id: number
+          loja_id: number
+          motivo: string | null
+          origem: Json | null
+          origem_avaliacao: number | null
+          origem_empresa: number | null
+          placa: string
+          revenda: number
+          solicitante: string
+          solicitante_nome: string | null
+          status: Database["public"]["Enums"]["status_linkagem"]
+          tentativas: number
+          updated_at: string
+          validade_origem: string | null
+          valor_aprovado: number | null
+          valor_avaliado: number | null
+        }
+        SetofOptions: {
+          from: "*"
+          to: "linkagens"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       registrar_evento_linkagem: {
         Args: { p_detalhe?: Json; p_id: number; p_tipo: string }
         Returns: undefined

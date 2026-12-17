@@ -2,6 +2,7 @@ import { app, BrowserWindow } from 'electron'
 import log from 'electron-log/main'
 import { electronApp, optimizer } from '@electron-toolkit/utils'
 import { criarBandeja } from './bandeja'
+import { encerrar as encerrarBravos } from './bravos'
 import { encerrar as encerrarDocumentos } from './documentos'
 import { encerrar as encerrarEstoque } from './estoque'
 import { gravarCache as gravarCacheFipe } from './fipe'
@@ -47,6 +48,7 @@ if (!app.requestSingleInstanceLock()) {
     marcarSaindo()
     void encerrarEstoque()
     void encerrarDocumentos()
+    void encerrarBravos()
     gravarCacheFipe()
   })
 

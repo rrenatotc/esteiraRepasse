@@ -1,10 +1,25 @@
 // Linkagem viva: realtime em linkagens + linkagem_ponte e, por garantia, a cada 15 s.
+// Pedidos em "consultando" são consultados no Bravos pelo próprio app (Oracle,
+// só leitura); a ponte fica só com a gravação.
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
-import { ponteOnline, type Linkagem, type StatusLinkagem, type StatusPonte } from '@shared/linkagem'
+import {
+  ponteOnline,
+  type Linkagem,
+  type StatusBravos,
+  type StatusLinkagem,
+  type StatusPonte
+} from '@shared/linkagem'
 import { useAuth } from '@renderer/app/auth'
 import { supabase } from '@renderer/lib/supabase'
-import { CHAVES_LINKAGEM, contarPendentes, ehAprovador, listarLinkagens, statusPonte } from './api'
+import {
+  CHAVES_LINKAGEM,
+  contarPendentes,
+  ehAprovador,
+  listarLinkagens,
+  registrarConsulta,
+  statusPonte
+} from './api'
 
 const QUINZE_SEGUNDOS = 15_000
 
@@ -58,6 +73,8 @@ export interface DadosLinkagem {
   recarregar: () => void
   ponte: StatusPonte | null
   ponteOk: boolean
+  /** Leitura direta do Bravos neste PC. */
+  bravos: StatusBravos | null
 }
 
 export function useLinkagens(escopo: 'todas' | 'minhas'): DadosLinkagem {
@@ -76,14 +93,71 @@ export function useLinkagens(escopo: 'todas' | 'minhas'): DadosLinkagem {
     refetchInterval: QUINZE_SEGUNDOS,
     enabled: !!uid
   })
+  const bravos = useQuery({
+    queryKey: CHAVES_LINKAGEM.bravos,
+    queryFn: () => window.esteira.bravos.status(),
+    refetchInterval: QUINZE_SEGUNDOS,
+    enabled: !!uid
+  })
+  useConsultaNoBravos(lista.data)
   return {
     itens: lista.data ?? [],
     carregando: lista.isPending,
     erro: lista.error ? lista.error.message : null,
     recarregar: () => void lista.refetch(),
     ponte: ponte.data ?? null,
-    ponteOk: ponteOnline(ponte.data)
+    ponteOk: ponteOnline(ponte.data),
+    bravos: bravos.data ?? null
   }
+}
+
+// Consulta no Bravos -------------------------------------------------------
+
+/** No módulo: Linkagem, Mesa e barra lateral não consultam o mesmo pedido duas vezes. */
+const consultandoAgora = new Set<number>()
+const proximaTentativa = new Map<number, number>()
+const ESPERA_FALHA = 30_000
+
+/**
+ * Consulta no Bravos os pedidos visíveis ainda em "consultando": os do
+ * vendedor no PC dele, todos na mesa de avaliação. Repetir é inofensivo: o
+ * banco só aceita o primeiro resultado. Sem Bravos (rede/senha), tenta de
+ * novo em 30 s e o pedido continua na fila.
+ */
+function useConsultaNoBravos(itens: Linkagem[] | undefined): void {
+  const queryClient = useQueryClient()
+  useEffect(() => {
+    const agora = Date.now()
+    const pendentes = (itens ?? []).filter(
+      (l) =>
+        l.status === 'consultando' &&
+        !consultandoAgora.has(l.id) &&
+        (proximaTentativa.get(l.id) ?? 0) <= agora
+    )
+    for (const l of pendentes) {
+      consultandoAgora.add(l.id)
+      void (async () => {
+        try {
+          const r = await window.esteira.bravos.consultar({
+            cliente: Number(l.cliente),
+            placa: l.placa,
+            empresa: l.empresa
+          })
+          if (!r.ok && r.falhaConexao) {
+            proximaTentativa.set(l.id, Date.now() + ESPERA_FALHA)
+            return
+          }
+          await registrarConsulta(l.id, r)
+          proximaTentativa.delete(l.id)
+        } catch {
+          proximaTentativa.set(l.id, Date.now() + ESPERA_FALHA)
+        } finally {
+          consultandoAgora.delete(l.id)
+          void queryClient.invalidateQueries({ queryKey: CHAVES_LINKAGEM.tudo })
+        }
+      })()
+    }
+  }, [itens, queryClient])
 }
 
 const AVISAR_VENDEDOR: Partial<Record<StatusLinkagem, (placa: string) => [string, string]>> = {

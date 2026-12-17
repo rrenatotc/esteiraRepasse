@@ -18,6 +18,8 @@ import {
   fipeVeiculoSchema,
   fipeLembrarSchema,
   urlExternaSchema,
+  bravosConsultaSchema,
+  bravosSenhaSchema,
   documentosAbrirSchema,
   documentosAnexarSchema,
   documentosArquivarSchema,
@@ -38,6 +40,7 @@ import {
   type Config
 } from '../shared/ipc'
 import { atualizarContador } from './bandeja'
+import * as bravos from './bravos'
 import * as documentos from './documentos'
 import * as estoque from './estoque'
 import * as whatsappServidor from './whatsappServidor'
@@ -218,6 +221,15 @@ export function registrarIpc(): void {
     documentos.pastaDoLojista(
       validar(documentosPastaLojistaSchema, p, CANAIS.documentosPastaLojista)
     )
+  )
+
+  tratar(CANAIS.bravosStatus, () => bravos.status())
+  tratar(CANAIS.bravosTestar, () => bravos.testar())
+  tratar(CANAIS.bravosSalvarSenha, (s) =>
+    bravos.salvarSenha(validar(bravosSenhaSchema, s, CANAIS.bravosSalvarSenha))
+  )
+  tratar(CANAIS.bravosConsultar, (p) =>
+    bravos.consultar(validar(bravosConsultaSchema, p, CANAIS.bravosConsultar))
   )
 
   tratar(CANAIS.atualizacaoEstado, () => estadoAtualizacao())

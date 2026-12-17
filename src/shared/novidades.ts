@@ -9,6 +9,14 @@ export interface Novidade {
 
 export const NOVIDADES: Novidade[] = [
   {
+    versao: '2.0.5',
+    data: '2026-12-17',
+    itens: [
+      'Linkagem consulta a placa direto no Bravos, sem esperar a ponte. Cole a senha do Bravos uma vez em Ajustes → Bravos.',
+      'O selo no topo da Linkagem mostra se este PC está conectado ao Bravos.'
+    ]
+  },
+  {
     versao: '1.9.0',
     data: '2026-12-12',
     itens: [
